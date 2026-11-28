@@ -29,7 +29,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && npm run build:examples && node --test test/*.test.mjs",
+    "build:examples": "tsc -p tsconfig.examples.json",
     "generate": "node scripts/openapi.mjs",
     "check:openapi": "node scripts/openapi.mjs --check",
     "prepack": "npm run build"
