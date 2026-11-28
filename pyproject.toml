@@ -44,7 +44,7 @@ extend-select = ["I", "B", "A"]
 [tool.pyright]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
-include = ["src", "tests", "scripts", "contracts"]
+include = ["src", "tests", "scripts", "contracts", "examples"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

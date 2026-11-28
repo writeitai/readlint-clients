@@ -29,6 +29,7 @@ def repository(tmp_path):
     [
         ("docs", "false"),
         ("code", "true"),
+        ("example", "true"),
         ("typescript", "false"),
         ("contract", "false"),
         ("fixture", "false"),
@@ -46,6 +47,7 @@ def test_classification(repository, change, expected):
         path = {
             "docs": "README.md",
             "code": "src/module.py",
+            "example": "examples/export_saved_report/export_report.py",
             "typescript": "sdk/typescript/src/index.ts",
             "contract": "contracts/openapi.json",
             "fixture": "contracts/fixtures.json",
