@@ -44,7 +44,7 @@ extend-select = ["I", "B", "A"]
 [tool.pyright]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
-include = ["src", "tests", "scripts", "contracts", "examples/deployment-traffic-switch", "examples/cache-refresh-choice"]
+include = ["src", "tests", "scripts", "contracts", "examples/export_saved_report", "examples/deployment-traffic-switch", "examples/cache-refresh-choice"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "examples/deployment-traffic-switch", "examples/cache-refresh-choice"]

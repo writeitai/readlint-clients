@@ -35,6 +35,7 @@ def repository(tmp_path):
         ("refresh", "true"),
         ("refresh-docs", "false"),
         ("code", "true"),
+        ("example", "true"),
         ("typescript", "false"),
         ("contract", "false"),
         ("fixture", "false"),
@@ -58,6 +59,7 @@ def test_classification(repository, change, expected):
             "refresh": "examples/cache-refresh-choice/refresh.py",
             "refresh-docs": "examples/cache-refresh-choice/README.md",
             "code": "src/module.py",
+            "example": "examples/export_saved_report/export_report.py",
             "typescript": "sdk/typescript/src/index.ts",
             "contract": "contracts/openapi.json",
             "fixture": "contracts/fixtures.json",
@@ -100,6 +102,7 @@ def test_classification(repository, change, expected):
             "traffic-docs",
             "refresh",
             "refresh-docs",
+            "example",
         }
         else "true"
     )

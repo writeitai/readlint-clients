@@ -13,6 +13,8 @@ if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]]; then
   while IFS= read -r file; do
     case "$file" in
       README.md|AGENTS.md|LICENSE|docs/*|.agents/*|skills-lock.json|sdk/typescript/README.md|sdk/typescript/LICENSE|'') ;;
+      examples/export_saved_report/*.md) ;;
+      examples/export_saved_report/*) python=true ;;
       examples/prefect-review/*.md) ;;
       examples/prefect-review/*) prefect=true ;;
       examples/cache-refresh-choice/*.md) ;;
