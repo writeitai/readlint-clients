@@ -4,7 +4,7 @@ readlint.com reviews an article for places a reader may struggle. This recipe sa
 
 Saving a snapshot keeps later edits out of the review and lets you recover the same submission after a lost response. Choose the Git version first to avoid reviewing the wrong edits. The recipe sends the whole article because the checks need the surrounding paragraphs.
 
-Use Bash on macOS or Linux with Git 2.38 or newer, Python 3.11 or newer and uv, the Python tool runner used below. The send step runs the released Python CLI, readlint 0.6.0. The `login` command connects this CLI to your readlint.com account: `uvx --from readlint==0.6.0 readlint login`. Alternatively, set `READLINT_API_KEY` to an account API key through your secret manager. Your account needs normal evaluation access and credits. Preparation makes no network requests; the send step may download the CLI before contacting the API.
+Use Bash on macOS or Linux with Git 2.38 or newer, Python 3.11 or newer and uv, the Python tool runner used below. The send step runs the released Python CLI, readlint 0.8.0. The `login` command connects this CLI to your readlint.com account: `uvx --from readlint==0.8.0 readlint login`. Alternatively, set `READLINT_API_KEY` to an account API key through your secret manager. Your account needs normal evaluation access and credits. Preparation makes no network requests; the send step may download the CLI before contacting the API.
 
 ## Pick the version you mean
 
@@ -53,7 +53,7 @@ Check `status` in `submission.json`. If it is `running`, read the saved evaluati
 ```sh
 # Replace the placeholder with the id from submission.json.
 (umask 077
-  uvx --from readlint==0.6.0 readlint get EVALUATION_ID --json \
+  uvx --from readlint==0.8.0 readlint get EVALUATION_ID --json \
     > "$review_dir/report-next.json" &&
     mv "$review_dir/report-next.json" "$review_dir/report.json"
 )
