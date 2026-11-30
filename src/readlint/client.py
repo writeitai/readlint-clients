@@ -343,8 +343,7 @@ class Readlint:
     ) -> BillingOrder:
         """Explicit acceptance. Never automatically retries a financial instruction.
 
-        Consumers must pass start_now=True: the paid plan starts now, and
-        withdrawing within 14 days means paying for what was used.
+        Consumers must pass start_now=True: the paid start and withdrawal charges follow the quote disclosure and accepted Terms.
         """
         if paid_order_confirmed is not True:
             raise ValueError("paid_order_confirmed must be explicitly True.")

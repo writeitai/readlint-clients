@@ -109,7 +109,7 @@ def parser() -> argparse.ArgumentParser:
             action.add_argument(
                 "--start-now",
                 action="store_true",
-                help="Consumers must pass this: the paid plan starts now, and withdrawing within 14 days means paying for what was used",
+                help="Consumers must pass this: start the paid plan as disclosed in the quote; withdrawal charges follow its disclosure and accepted Terms",
             )
     listing = commands.add_parser("list", parents=[common], help="List evaluations")
     listing.add_argument("--limit", type=int)

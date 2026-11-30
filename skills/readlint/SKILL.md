@@ -97,7 +97,7 @@ disclosure and dated legal links before any paid acceptance. An order command
 requires `--quote-id`, `--terms-version`, `--agree-to-pay` and an explicit
 `--idempotency-key` UUID. When the quote has `start_now_required: true` (a
 consumer account), also pass `--start-now` only after the user asks to start the
-paid plan now: withdrawing within 14 days means paying for what was used.
+paid start described in the quote; read its disclosure and accepted Terms for timing and withdrawal charges.
 Key orders remain gated pending email/legal checks.
 Cancellation uses `readlint billing cancel --idempotency-key UUID --json`.
 Retain each mutation's UUID and exact input; read status after a lost response,

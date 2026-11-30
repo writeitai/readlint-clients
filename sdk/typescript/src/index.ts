@@ -164,7 +164,7 @@ export class Readlint {
     return this.#request("POST", "/v1/billing/quote", false);
   }
 
-  /** Explicit paid instruction; never automatically retried. Consumers must pass startNow: true: the paid plan starts now, and withdrawing within 14 days means paying for what was used. */
+  /** Explicit paid instruction; never automatically retried. Consumers must pass startNow: true: start the paid plan as disclosed in the quote; withdrawal charges follow its disclosure and accepted Terms. */
   confirmBillingOrder(quoteId: string, options: {termsVersion: string; paidOrderConfirmed: true; idempotencyKey: string; startNow?: boolean}): Promise<OrderAccepted> {
     if (options?.paidOrderConfirmed !== true) throw new TypeError("paidOrderConfirmed must be explicitly true.");
     return this.#request("POST", "/v1/billing/order", false, JSON.stringify({quote_id: uuid(quoteId), terms_version: options.termsVersion, paid_order_confirmed: true, start_now: options.startNow ?? false}), {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});

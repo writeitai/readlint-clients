@@ -32,8 +32,8 @@ readlint billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION"
 
 Review the full quote and its dated legal links before confirming. Order/cancel
 require a UUID you retain. There is no `--yes` substitute for `--agree-to-pay`.
-Consumers must also pass `--start-now`: the paid plan starts now, and
-withdrawing within 14 days means paying for what was used. The quote's
+Consumers must also pass `--start-now`: the paid plan starts as described in the quote, and
+withdrawal charges follow the quote’s disclosure and accepted Terms. The quote's
 `start_now_required` says when it is needed; billing status `business` is true
 for business accounts, which do not need it. Without it, a consumer order
 fails with `start_now_required`.

@@ -19,8 +19,7 @@ Commands:
   agent-permissions get     Read the owner’s agent billing policy
   billing status|quote|portal  Read billing, get a nonbinding quote or payment link
   billing order             --quote-id UUID --terms-version VERSION --agree-to-pay --idempotency-key UUID [--start-now]
-                            Consumers must pass --start-now: the paid plan starts now, and
-                            withdrawing within 14 days means paying for what was used
+                            Consumers must pass --start-now: the paid start and withdrawal charges follow the quote disclosure and accepted Terms
   billing cancel            --idempotency-key UUID (retain for recovery)
   login, logout             Approve device login or remove local credentials
   mcp                       Serve four MCP tools over stdio
