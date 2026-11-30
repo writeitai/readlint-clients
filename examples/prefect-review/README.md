@@ -8,7 +8,7 @@ review request) to recover that review.
 
 The readlint Python client already retries short connection failures. Use this
 recipe when a Prefect task or a restarted process also needs to recover a saved
-request. It uses Python 3.12, Prefect 3.9.5 and readlint 0.6.0 on macOS or Linux.
+request. It uses Python 3.12, Prefect 3.9.5 and readlint 0.8.0 on macOS or Linux.
 The recipe turns off the client's request retries to keep Prefect's retry budget
 explicit. A temporary local Prefect server starts automatically. No Prefect Cloud account,
 deployment or schedule is needed.
@@ -65,7 +65,7 @@ Remove it once the outcome is known and you no longer need it.
 
 ```sh
 uv run --no-project --python 3.12 \
-  --with prefect==3.9.5 --with readlint==0.6.0 --with pytest==9.1.1 \
+  --with prefect==3.9.5 --with readlint==0.8.0 --with pytest==9.1.1 \
   pytest test_flow.py -q
 ```
 

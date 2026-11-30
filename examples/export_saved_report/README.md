@@ -4,7 +4,7 @@ readlint.com checks articles and docs for passages a reader may struggle to foll
 
 The script reads the evaluation ID you choose. It never submits a new evaluation, deletes a report or changes billing.
 
-Follow the [Python SDK guide](https://readlint.com/docs/python) to install and authenticate. This example uses `readlint==0.6.0`, Python 3.11 or newer, and a macOS or Linux local filesystem with POSIX permissions. Give the SDK an API key through `READLINT_API_KEY`; the command-line client's saved login is separate. The exporter always reads from https://api.readlint.com.
+Follow the [Python SDK guide](https://readlint.com/docs/python) to install and authenticate. This example uses `readlint==0.8.0`, Python 3.11 or newer, and a macOS or Linux local filesystem with POSIX permissions. Give the SDK an API key through `READLINT_API_KEY`; the command-line client's saved login is separate. The exporter always reads from https://api.readlint.com.
 
 Save the [raw exporter script](https://raw.githubusercontent.com/writeitai/readlint-clients/main/examples/export_saved_report/export_report.py) as `export_report.py`, then run:
 

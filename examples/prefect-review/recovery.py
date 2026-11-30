@@ -1,4 +1,4 @@
-"""A private, restartable evaluation using readlint 0.6.0 (macOS/Linux)."""
+"""A private, restartable evaluation using readlint 0.8.0 (macOS/Linux)."""
 
 from __future__ import annotations
 

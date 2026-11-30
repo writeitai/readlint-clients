@@ -8,7 +8,7 @@ An introduction that starts with feature names can leave a reader guessing what 
 
 ## Prepare
 
-Use Python 3.11 or newer, the [uv Python package runner](https://docs.astral.sh/uv/getting-started/installation/) and a macOS or Linux terminal. The [CLI guide](https://readlint.com/docs/cli?utm_source=search-and-content&utm_medium=other&utm_content=product-introduction-example) explains installation and sign-in. The commands below run released CLI version `0.6.0`.
+Use Python 3.11 or newer, the [uv Python package runner](https://docs.astral.sh/uv/getting-started/installation/) and a macOS or Linux terminal. The [CLI guide](https://readlint.com/docs/cli?utm_source=search-and-content&utm_medium=other&utm_content=product-introduction-example) explains installation and sign-in. The commands below run released CLI version `0.8.0`.
 
 Run the commands from this example directory. Use your own authorized account, through saved login or `READLINT_API_KEY` supplied by your secret manager. Each deliberate check uses ordinary metered evaluation access. Reading a saved evaluation does not start another evaluation. These commands do not activate a plan or change billing.
 
@@ -33,7 +33,7 @@ This block creates a new private directory and saves the exact source, context a
   python3 -c 'import uuid; print(uuid.uuid4())' > review-before/key.txt
   key=$(cat review-before/key.txt)
   context=$(cat review-before/context.txt)
-  uvx --from readlint==0.6.0 readlint check review-before/article.md \
+  uvx --from readlint==0.8.0 readlint check review-before/article.md \
     --description "$context" --idempotency-key "$key" --json \
     > review-before/response.json 2> review-before/diagnostics.txt
 )
@@ -45,7 +45,7 @@ Read the response's `id` and `status`. If it is `running`, use `get` with that e
 (
   set -eu
   umask 077
-  uvx --from readlint==0.6.0 readlint get EVALUATION_UUID --json \
+  uvx --from readlint==0.8.0 readlint get EVALUATION_UUID --json \
     > review-before/latest.json 2> review-before/get-diagnostics.txt
 )
 ```
@@ -62,7 +62,7 @@ If submission fails or its outcome is uncertain, inspect `diagnostics.txt`. An e
   context=$(cat review-before/context.txt)
   test -s review-before/article.md
   test -n "$key"
-  uvx --from readlint==0.6.0 readlint check review-before/article.md \
+  uvx --from readlint==0.8.0 readlint check review-before/article.md \
     --description "$context" --idempotency-key "$key" --json \
     > review-before/retry-response.json 2> review-before/retry-diagnostics.txt
 )
@@ -82,7 +82,7 @@ Review the first report before deciding to send the revised source. This is a se
   python3 -c 'import uuid; print(uuid.uuid4())' > review-after/key.txt
   key=$(cat review-after/key.txt)
   context=$(cat review-after/context.txt)
-  uvx --from readlint==0.6.0 readlint check review-after/article.md \
+  uvx --from readlint==0.8.0 readlint check review-after/article.md \
     --description "$context" --idempotency-key "$key" --json \
     > review-after/response.json 2> review-after/diagnostics.txt
 )

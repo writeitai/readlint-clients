@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12,<3.13"
-# dependencies = ["prefect==3.9.5", "readlint==0.6.0"]
+# dependencies = ["prefect==3.9.5", "readlint==0.8.0"]
 # ///
 """One operator-approved article review through a local Prefect flow."""
 
