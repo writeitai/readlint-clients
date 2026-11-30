@@ -280,3 +280,20 @@ def test_cli_start_now_flag(extra, monkeypatch, capsys):
     assert [body["start_now"] for body in bodies] == [bool(extra)]
     error = json.loads(capsys.readouterr().err.splitlines()[-1])["error"]
     assert error["code"] == "start_now_required" and "--start-now" in error["message"]
+
+
+def test_permission_settings_link_uses_the_website_for_the_api_host():
+    with (
+        Readlint(
+            "key",
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(403, json={"detail": denial()})
+            ),
+        ) as client,
+        pytest.raises(ReadlintError) as error,
+    ):
+        client.cancel_billing_plan(idempotency_key=ID)
+    assert (
+        error.value.as_dict()["settings_url"]
+        == "https://readlint.com/app/settings#agent-permissions"
+    )

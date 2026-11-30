@@ -26,6 +26,8 @@ from readlint.types import (
 
 # The API host is DNS-only: requests go straight to readlint.com servers.
 DEFAULT_BASE_URL = "https://api.readlint.com"
+# The API host serves no web pages; its web app is on the website host.
+WEBSITE = {DEFAULT_BASE_URL: "https://readlint.com"}
 
 _RECOVERY = {
     "authentication_required": "Run `uvx readlint login` or set a valid READLINT_API_KEY.",
@@ -117,7 +119,14 @@ def normalize_base_url(value: str) -> str:
         raise ValueError(
             "Use an HTTPS origin for --base-url (HTTP is allowed on loopback)."
         )
-    return value.rstrip("/")
+    host = parts.hostname
+    netloc = f"[{host}]" if ":" in host else host
+    if (
+        parts.port is not None
+        and parts.port != {"http": 80, "https": 443}[parts.scheme]
+    ):
+        netloc += f":{parts.port}"
+    return f"{parts.scheme}://{netloc}"
 
 
 def _problem(response: httpx.Response, base_url: str) -> ReadlintError:
@@ -153,7 +162,8 @@ def _problem(response: httpx.Response, base_url: str) -> ReadlintError:
                     message,
                     status=403,
                     action=action,
-                    settings_url=base_url + "/app/settings#agent-permissions",
+                    settings_url=WEBSITE.get(base_url, base_url)
+                    + "/app/settings#agent-permissions",
                     retryable=False,
                 )
     # Never echo arbitrary server text, tokens, validation input, or HTML.

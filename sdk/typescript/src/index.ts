@@ -94,6 +94,9 @@ function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// The API host serves no web pages; its web app is on the website host.
+const WEBSITE: Record<string, string> = {"https://api.readlint.com": "https://readlint.com"};
+
 function problem(status: number, body: unknown, baseUrl: string): ReadlintError {
   const raw = object(body) ? (object(body.detail) ? body.detail.code : body.error) : null;
   const detail = object(body) && object(body.detail) ? body.detail : null;
@@ -102,7 +105,7 @@ function problem(status: number, body: unknown, baseUrl: string): ReadlintError 
       const message = `The account has turned off "${label}".`;
       const action = `Ask the account owner to enable "${label}" in Settings → Agent permissions.`;
       if (detail.message === message && detail.action === action && detail.settings_url === "/app/settings#agent-permissions" && detail.retryable === false) {
-        return new ReadlintError(raw, message, 403, null, {action, settings_url: baseUrl + "/app/settings#agent-permissions", retryable: false});
+        return new ReadlintError(raw, message, 403, null, {action, settings_url: (Object.hasOwn(WEBSITE, baseUrl) ? WEBSITE[baseUrl] : baseUrl) + "/app/settings#agent-permissions", retryable: false});
       }
     }
   }

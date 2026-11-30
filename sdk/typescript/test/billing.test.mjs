@@ -35,6 +35,13 @@ test("permission details accept only exact known fields and same-origin settings
   }
 });
 
+test("permission settings link uses the website for the API host", async () => {
+  const client = new Readlint({apiKey: "key", fetch: async () => new Response(JSON.stringify({detail: denial}), {status: 403})});
+  await assert.rejects(client.cancelBillingPlan({idempotencyKey: id}), error => {
+    assert.equal(error.details.settings_url, "https://readlint.com/app/settings#agent-permissions"); return true;
+  });
+});
+
 test("CLI cannot infer payment consent and preserves validated denials", async () => {
   const original = globalThis.fetch, log = console.log, err = console.error;
   let sent = 0; const output = [], diagnostics = [];

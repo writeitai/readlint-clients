@@ -24,7 +24,7 @@ export async function loadCredentials(api: string): Promise<string> {
       const info = await file.stat();
       if (!info.isFile() || (platform() !== "win32" && ((info.mode & 0o077) || info.uid !== process.getuid?.()))) throw new Error();
       const data = JSON.parse(await file.readFile("utf8"));
-      if ((data.api !== api && data.api !== MOVED[api]) || !Number.isFinite(data.expires_at) || data.expires_at <= Date.now() / 1000 ||
+      if (typeof data.api !== "string" || (data.api !== api && data.api !== (Object.hasOwn(MOVED, api) ? MOVED[api] : api)) || !Number.isFinite(data.expires_at) || data.expires_at <= Date.now() / 1000 ||
           typeof data.access_token !== "string" || !data.access_token) throw new Error();
       return data.access_token;
     } finally { await file.close(); }
