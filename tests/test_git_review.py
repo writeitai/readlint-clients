@@ -161,7 +161,7 @@ def test_send_requires_consent_and_retains_retry_input(fixture_repo, tmp_path):
     assert send(FAIL="yes").returncode != 0
     assert (state / "submission.json").read_bytes() == response
     args = (tmp_path / "args").read_text().splitlines()
-    assert args[:5] == ["--from", "readlint==0.6.0", "readlint", "check", str(saved)]
+    assert args[:5] == ["--from", "readlint==0.8.0", "readlint", "check", str(saved)]
     assert args[6] == (state / "key.txt").read_text().strip()
     assert args[:8] == args[8:16] == args[16:24]
     original = saved.read_bytes()
