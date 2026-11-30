@@ -51,7 +51,7 @@ export async function login(client: Readlint): Promise<void> {
   const code = await client.createDeviceCode({hostname: hostname().slice(0, 200), os: platform()});
   if (typeof code.device_code !== "string" || typeof code.verification_uri_complete !== "string" ||
       typeof code.user_code !== "string" || !Number.isFinite(code.expires_in) || code.expires_in <= 0 ||
-      !Number.isFinite(code.interval) || code.interval < 0) throw new ReadlintError("invalid_response", "Invalid device response. Update readlint or retry login later.");
+      !Number.isFinite(code.interval) || code.interval < 0) throw new ReadlintError("invalid_response", "Invalid device response. Update readlint.com or retry login later.");
   let interval = Math.max(1, code.interval);
   const deadline = performance.now() + code.expires_in * 1000;
   console.error(`Open ${code.verification_uri_complete}\nCheck and approve code ${code.user_code}.`);
