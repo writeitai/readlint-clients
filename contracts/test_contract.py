@@ -163,6 +163,7 @@ def test_python_requests(transport):
                 terms_version="2026-11-25",
                 paid_order_confirmed=True,
                 idempotency_key=ID,
+                start_now=True,
             )
             == FIXTURES["billing_order"]
         )
@@ -195,6 +196,7 @@ def test_cli_requests(transport, monkeypatch, capsys):
                 "--terms-version",
                 "2026-11-25",
                 "--agree-to-pay",
+                "--start-now",
                 "--idempotency-key",
                 ID,
             ],

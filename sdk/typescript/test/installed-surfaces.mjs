@@ -52,7 +52,7 @@ try {
   assert.equal(result.code, 0, result.err); assert.deepEqual(JSON.parse(result.out), fixtures.agent_permissions);
   for (const [args, expected] of [
     [["billing", "status"], fixtures.billing_status], [["billing", "quote"], fixtures.billing_quote], [["billing", "portal"], fixtures.billing_portal],
-    [["billing", "order", "--quote-id", fixtures.evaluation.id, "--terms-version", "2026-11-25", "--agree-to-pay", "--idempotency-key", fixtures.evaluation.id], fixtures.billing_order],
+    [["billing", "order", "--quote-id", fixtures.evaluation.id, "--terms-version", "2026-11-25", "--agree-to-pay", "--start-now", "--idempotency-key", fixtures.evaluation.id], fixtures.billing_order],
     [["billing", "cancel", "--idempotency-key", fixtures.evaluation.id], fixtures.billing_cancel],
   ]) { result = await run([...args, "--json"]); assert.equal(result.code, 0, result.err); assert.deepEqual(JSON.parse(result.out), expected); }
   const file = join(temporary, "post.md"); await writeFile(file, "# Article");

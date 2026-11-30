@@ -7,6 +7,10 @@
             "title": "Access Active",
             "type": "boolean"
           },
+          "business": {
+            "title": "Business",
+            "type": "boolean"
+          },
           "cancelled_at": {
             "anyOf": [
               {
@@ -143,6 +147,7 @@
         },
         "required": [
           "enabled",
+          "business",
           "payment_method_ready",
           "trial_available",
           "trial_ends_at",
@@ -230,6 +235,10 @@
             "title": "Monthly Credits Cents",
             "type": "integer"
           },
+          "plan_line": {
+            "title": "Plan Line",
+            "type": "string"
+          },
           "privacy_url": {
             "title": "Privacy Url",
             "type": "string"
@@ -245,6 +254,21 @@
           "renewal_terms": {
             "title": "Renewal Terms",
             "type": "string"
+          },
+          "start_now_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Now Action"
+          },
+          "start_now_required": {
+            "title": "Start Now Required",
+            "type": "boolean"
           },
           "subtotal_cents": {
             "title": "Subtotal Cents",
@@ -277,6 +301,8 @@
           "tax_cents",
           "total_cents",
           "expires_at",
+          "plan_line",
+          "start_now_required",
           "currency",
           "monthly_credits_cents",
           "usage_rate_cents_per_million",
@@ -290,7 +316,8 @@
           "privacy_url",
           "disclosure_version",
           "disclosure_text",
-          "affirmation"
+          "affirmation",
+          "start_now_action"
         ],
         "title": "AgentQuote",
         "type": "object"
@@ -959,6 +986,11 @@
             "format": "uuid",
             "title": "Quote Id",
             "type": "string"
+          },
+          "start_now": {
+            "default": false,
+            "title": "Start Now",
+            "type": "boolean"
           },
           "terms_version": {
             "maxLength": 40,

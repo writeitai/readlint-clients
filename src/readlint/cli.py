@@ -106,6 +106,11 @@ def parser() -> argparse.ArgumentParser:
                 required=True,
                 help="Explicitly accept the quoted paid order and monthly renewal",
             )
+            action.add_argument(
+                "--start-now",
+                action="store_true",
+                help="Consumers must pass this: start the paid plan as disclosed in the quote; withdrawal charges follow its disclosure and accepted Terms",
+            )
     listing = commands.add_parser("list", parents=[common], help="List evaluations")
     listing.add_argument("--limit", type=int)
     listing.add_argument("--offset", type=int, default=0)
@@ -194,6 +199,7 @@ def main() -> int:
                                     terms_version=args.terms_version,
                                     paid_order_confirmed=args.agree_to_pay,
                                     idempotency_key=submission_key,
+                                    start_now=args.start_now,
                                 )
                     elif args.command == "list":
                         result = client.list_evaluations(

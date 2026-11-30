@@ -27,11 +27,16 @@ readlint billing status --json
 readlint billing quote --json
 readlint billing portal --json
 readlint billing cancel --idempotency-key "$CANCEL_UUID" --json
-readlint billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --idempotency-key "$ORDER_UUID" --json
+readlint billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --start-now --idempotency-key "$ORDER_UUID" --json
 ```
 
 Review the full quote and its dated legal links before confirming. Order/cancel
 require a UUID you retain. There is no `--yes` substitute for `--agree-to-pay`.
+Consumers must also pass `--start-now`: the paid plan starts as described in the quote, and
+withdrawal charges follow the quote’s disclosure and accepted Terms. The quote's
+`start_now_required` says when it is needed; billing status `business` is true
+for business accounts, which do not need it. Without it, a consumer order
+fails with `start_now_required`.
 Financial writes are never automatically retried. After uncertainty, read status
 and reuse the original UUID and body; never request a different quote just to
 recover. Commands work without a TTY and never open a browser. Results use
@@ -42,3 +47,10 @@ and legal gates pass. The command does not bypass that gate. Cancellation and
 billing reads are available when billing is enabled. `agent_permission_disabled`
 includes the exact label, action, configured-origin `settings_url` and
 `retryable: false`. Portal/invoice URLs are private; do not log or commit them.
+
+Consumer orders require an explicit start request. If an older client shows
+`validation_error` for an order, read a fresh billing quote and its
+`start_now_action`. Upgrade both the CLI and SDK to 0.7.0 or later, review
+`disclosure_text`, then explicitly use `--start-now`, `start_now=True` in Python,
+or `startNow: true` in TypeScript. Billing in the web app is also available.
+Never infer consent or automatically retry an order with a changed body.

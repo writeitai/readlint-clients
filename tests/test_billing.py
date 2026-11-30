@@ -213,3 +213,70 @@ def test_invalid_mutation_key_is_not_echoed(monkeypatch, capsys):
     )
     assert cli.main() == 1
     assert "PRIVATE_SECRET" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("start_now", [False, True])
+def test_order_sends_start_now(start_now):
+    bodies = []
+
+    def serve(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(422, json={"detail": {"code": "start_now_required"}})
+
+    with (
+        Readlint("key", transport=httpx.MockTransport(serve)) as client,
+        pytest.raises(ReadlintError) as error,
+    ):
+        if start_now:
+            client.confirm_billing_order(
+                ID,
+                terms_version="2026-11-25",
+                paid_order_confirmed=True,
+                idempotency_key=ID,
+                start_now=True,
+            )
+        else:
+            client.confirm_billing_order(
+                ID,
+                terms_version="2026-11-25",
+                paid_order_confirmed=True,
+                idempotency_key=ID,
+            )
+    assert [body["start_now"] for body in bodies] == [start_now]
+    assert error.value.code == "start_now_required" and error.value.status == 422
+    assert "start_now=True" in error.value.message
+
+
+@pytest.mark.parametrize("extra", [[], ["--start-now"]])
+def test_cli_start_now_flag(extra, monkeypatch, capsys):
+    bodies = []
+
+    def serve(self, method, url, **kwargs):
+        bodies.append(kwargs["json"])
+        return httpx.Response(422, json={"detail": {"code": "start_now_required"}})
+
+    monkeypatch.setattr(httpx.Client, "request", serve)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "readlint",
+            "billing",
+            "order",
+            "--json",
+            "--api-key",
+            "key",
+            "--quote-id",
+            ID,
+            "--terms-version",
+            "2026-11-25",
+            "--agree-to-pay",
+            "--idempotency-key",
+            ID,
+            *extra,
+        ],
+    )
+    assert cli.main() == 1
+    assert [body["start_now"] for body in bodies] == [bool(extra)]
+    error = json.loads(capsys.readouterr().err.splitlines()[-1])["error"]
+    assert error["code"] == "start_now_required" and "--start-now" in error["message"]

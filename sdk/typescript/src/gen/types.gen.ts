@@ -13,6 +13,10 @@ export type AgentBillingStatus = {
      */
     access_active: boolean;
     /**
+     * Business
+     */
+    business: boolean;
+    /**
      * Cancelled At
      */
     cancelled_at: string | null;
@@ -135,6 +139,10 @@ export type AgentQuote = {
      */
     monthly_credits_cents: number;
     /**
+     * Plan Line
+     */
+    plan_line: string;
+    /**
      * Privacy Url
      */
     privacy_url: string;
@@ -150,6 +158,14 @@ export type AgentQuote = {
      * Renewal Terms
      */
     renewal_terms: string;
+    /**
+     * Start Now Action
+     */
+    start_now_action: string | null;
+    /**
+     * Start Now Required
+     */
+    start_now_required: boolean;
     /**
      * Subtotal Cents
      */
@@ -586,6 +602,10 @@ export type PaidInstruction = {
      * Quote Id
      */
     quote_id: string;
+    /**
+     * Start Now
+     */
+    start_now?: boolean;
     /**
      * Terms Version
      */
