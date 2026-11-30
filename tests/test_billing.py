@@ -21,7 +21,7 @@ def denial(label="Agents can confirm paid orders"):
     }
 
 
-@pytest.mark.parametrize("kind", ["order", "cancel"])
+@pytest.mark.parametrize("kind", ["order", "cancel", "start-now"])
 @pytest.mark.parametrize("failure", ["timeout", "503", "403"])
 def test_financial_writes_are_not_automatically_retried(kind, failure):
     calls = []
@@ -50,8 +50,10 @@ def test_financial_writes_are_not_automatically_retried(kind, failure):
                 paid_order_confirmed=True,
                 idempotency_key=ID,
             )
-        else:
+        elif kind == "cancel":
             client.cancel_billing_plan(idempotency_key=ID)
+        else:
+            client.start_paid_plan_now(ID, idempotency_key=ID)
     assert len(calls) == 1
     assert calls[0].headers["Idempotency-Key"] == ID
 
@@ -102,6 +104,10 @@ def test_known_permission_fields_only(field, value):
         ("https://secret@billing.stripe.com/test", False),
         ("https://billing.stripe.com\\@evil.test/secret", False),
         ("http://billing.stripe.com/test", False),
+        ("https://readlint.com/app/billing/plan?plan=pro", True),
+        ("http://readlint.com/app/billing/plan?plan=pro", False),
+        ("https://readlint.com/app/other", False),
+        ("https://readlint.com.evil.test/app/billing/plan", False),
     ],
 )
 def test_card_recovery_links_are_only_expected_stripe_origins(url, safe):
@@ -297,3 +303,101 @@ def test_permission_settings_link_uses_the_website_for_the_api_host():
         error.value.as_dict()["settings_url"]
         == "https://readlint.com/app/settings#agent-permissions"
     )
+
+
+@pytest.mark.parametrize("plan", [None, "starter", "pro"])
+def test_quote_sends_the_plan(plan):
+    bodies = []
+
+    def serve(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={})
+
+    with Readlint("key", transport=httpx.MockTransport(serve)) as client:
+        if plan is None:
+            client.create_billing_quote()
+        else:
+            client.create_billing_quote(plan=plan)
+    assert bodies == [{"plan": plan or "starter"}]
+
+
+@pytest.mark.parametrize("extra", [["--plan", "free"], ["--order-id", ID]])
+def test_cli_quote_rejects_unknown_plan_and_flags(extra, monkeypatch, capsys):
+    monkeypatch.setattr(
+        httpx.Client, "request", lambda *a, **k: pytest.fail("no request")
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["readlint", "billing", "quote", "--json", "--api-key", "key", *extra],
+    )
+    assert cli.main() == 1
+    assert json.loads(capsys.readouterr().err)["error"]["code"] == "invalid_input"
+
+
+@pytest.mark.parametrize("current_order_id", [ID, None])
+def test_cli_start_now_reads_the_current_order(current_order_id, monkeypatch, capsys):
+    requests = []
+
+    def serve(self, method, url, **kwargs):
+        requests.append((method, url, kwargs.get("json")))
+        if method == "GET":
+            return httpx.Response(200, json={"current_order_id": current_order_id})
+        return httpx.Response(200, json={"started": True, "order_id": ID})
+
+    monkeypatch.setattr(httpx.Client, "request", serve)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "readlint",
+            "billing",
+            "start-now",
+            "--json",
+            "--api-key",
+            "key",
+            "--idempotency-key",
+            ID,
+        ],
+    )
+    output = capsys.readouterr
+    if current_order_id:
+        assert cli.main() == 0
+        assert json.loads(output().out)["started"] is True
+        assert requests[-1] == (
+            "POST",
+            "https://api.readlint.com/v1/billing/start-now",
+            {"order_id": ID},
+        )
+    else:
+        assert cli.main() == 1
+        error = json.loads(output().err.splitlines()[-1])["error"]
+        assert error["code"] == "nothing_to_start"
+        assert [method for method, *_ in requests] == ["GET"]
+
+
+def test_start_now_requires_the_key_and_explains_nothing_to_start(monkeypatch, capsys):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["readlint", "billing", "start-now", "--json", "--api-key", "key"],
+    )
+    monkeypatch.setattr(
+        httpx.Client, "request", lambda *a, **k: pytest.fail("no request")
+    )
+    assert cli.main() == 1
+    assert "invalid_input" in capsys.readouterr().err
+    monkeypatch.undo()
+    with (
+        Readlint(
+            "key",
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(
+                    409, json={"detail": {"code": "nothing_to_start"}}
+                )
+            ),
+        ) as client,
+        pytest.raises(ReadlintError) as error,
+    ):
+        client.start_paid_plan_now(ID, idempotency_key=ID)
+    assert error.value.code == "nothing_to_start" and error.value.status == 409

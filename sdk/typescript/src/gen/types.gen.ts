@@ -17,6 +17,10 @@ export type AgentBillingStatus = {
      */
     business: boolean;
     /**
+     * Can Start Now
+     */
+    can_start_now: boolean;
+    /**
      * Cancelled At
      */
     cancelled_at: string | null;
@@ -25,9 +29,21 @@ export type AgentBillingStatus = {
      */
     credits_remaining_cents: number;
     /**
+     * Current Order Id
+     */
+    current_order_id: string | null;
+    /**
      * Enabled
      */
     enabled: boolean;
+    /**
+     * First Charge At
+     */
+    first_charge_at: string | null;
+    /**
+     * First Charge Total Cents
+     */
+    first_charge_total_cents: number | null;
     /**
      * Fractional Balance Cents
      */
@@ -36,6 +52,10 @@ export type AgentBillingStatus = {
      * Invoices
      */
     invoices: Array<InvoiceView>;
+    /**
+     * Monthly Fee Cents
+     */
+    monthly_fee_cents: number | null;
     /**
      * Order Id
      */
@@ -63,6 +83,15 @@ export type AgentBillingStatus = {
      */
     period_kind: 'trial' | 'paid' | null;
     /**
+     * Plan
+     */
+    plan: 'starter' | 'pro' | null;
+    /**
+     * Plans
+     */
+    plans: Array<PlanView>;
+    start_lines: StartLines;
+    /**
      * Suspended
      */
     suspended: boolean;
@@ -71,6 +100,14 @@ export type AgentBillingStatus = {
      */
     trial_available: boolean;
     /**
+     * Trial Credits Cents
+     */
+    trial_credits_cents: number;
+    /**
+     * Trial Days
+     */
+    trial_days: number;
+    /**
      * Trial Ends At
      */
     trial_ends_at: string | null;
@@ -78,6 +115,10 @@ export type AgentBillingStatus = {
      * Usage Above Credits Cents
      */
     usage_above_credits_cents: number;
+    /**
+     * Usage Rate Cents Per Million
+     */
+    usage_rate_cents_per_million: number;
 };
 
 /**
@@ -131,6 +172,10 @@ export type AgentQuote = {
      */
     expires_at: string;
     /**
+     * First Charge At
+     */
+    first_charge_at: string;
+    /**
      * First Charge Timing
      */
     first_charge_timing: string;
@@ -139,9 +184,17 @@ export type AgentQuote = {
      */
     monthly_credits_cents: number;
     /**
+     * Plan
+     */
+    plan: 'starter' | 'pro';
+    /**
      * Plan Line
      */
     plan_line: string;
+    /**
+     * Plan Name
+     */
+    plan_name: string;
     /**
      * Privacy Url
      */
@@ -700,6 +753,47 @@ export type PhraseResult = {
 };
 
 /**
+ * PlanStartedNow
+ */
+export type PlanStartedNow = {
+    current: AgentBillingStatus;
+    /**
+     * Order Id
+     */
+    order_id: string;
+    /**
+     * Retryable
+     */
+    retryable: boolean;
+    /**
+     * Started
+     */
+    started: true;
+};
+
+/**
+ * PlanView
+ */
+export type PlanView = {
+    /**
+     * Code
+     */
+    code: 'starter' | 'pro';
+    /**
+     * Credits Cents
+     */
+    credits_cents: number;
+    /**
+     * Monthly Cents
+     */
+    monthly_cents: number;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * PortalLink
  */
 export type PortalLink = {
@@ -741,6 +835,40 @@ export type ProseResult = {
      * Unsure
      */
     unsure: Array<CheckResult>;
+};
+
+/**
+ * QuoteInstruction
+ */
+export type QuoteInstruction = {
+    /**
+     * Plan
+     */
+    plan?: 'starter' | 'pro';
+};
+
+/**
+ * StartLines
+ */
+export type StartLines = {
+    /**
+     * Now
+     */
+    now: string;
+    /**
+     * Trial
+     */
+    trial: string;
+};
+
+/**
+ * StartNowInstruction
+ */
+export type StartNowInstruction = {
+    /**
+     * Order Id
+     */
+    order_id: string;
 };
 
 /**
@@ -1025,7 +1153,10 @@ export type CreateBillingPortalResponses = {
 export type CreateBillingPortalResponse = CreateBillingPortalResponses[keyof CreateBillingPortalResponses];
 
 export type CreateBillingQuoteData = {
-    body?: never;
+    /**
+     * Body
+     */
+    body?: QuoteInstruction | null;
     path?: never;
     query?: never;
     url: '/v1/billing/quote';
@@ -1070,6 +1201,59 @@ export type CreateBillingQuoteResponses = {
 };
 
 export type CreateBillingQuoteResponse = CreateBillingQuoteResponses[keyof CreateBillingQuoteResponses];
+
+export type StartPaidPlanNowData = {
+    body: StartNowInstruction;
+    headers: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/billing/start-now';
+};
+
+export type StartPaidPlanNowErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ErrorResponse;
+    /**
+     * Response 403 Startpaidplannow
+     *
+     * Forbidden
+     */
+    403: PermissionErrorResponse | ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: BillingErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ValidationResponse;
+    /**
+     * Service Unavailable
+     */
+    503: ErrorResponse;
+};
+
+export type StartPaidPlanNowError = StartPaidPlanNowErrors[keyof StartPaidPlanNowErrors];
+
+export type StartPaidPlanNowResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanStartedNow;
+};
+
+export type StartPaidPlanNowResponse = StartPaidPlanNowResponses[keyof StartPaidPlanNowResponses];
 
 export type GetBillingStatusData = {
     body?: never;

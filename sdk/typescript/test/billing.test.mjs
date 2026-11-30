@@ -7,14 +7,14 @@ const label = "Agents can cancel plans";
 const denial = {code: "agent_permission_disabled", message: `The account has turned off "${label}".`, action: `Ask the account owner to enable "${label}" in Settings → Agent permissions.`, settings_url: "/app/settings#agent-permissions", retryable: false};
 
 test("financial writes are explicit and never automatically retried", async () => {
-  for (const kind of ["order", "cancel"]) for (const failure of ["timeout", 503, 403]) {
+  for (const kind of ["order", "cancel", "start-now"]) for (const failure of ["timeout", 503, 403]) {
     let calls = 0;
     const client = new Readlint({apiKey: "key", fetch: async () => {
       calls++;
       if (failure === "timeout") throw new Error("PRIVATE_SECRET");
       return new Response(JSON.stringify({detail: denial}), {status: failure});
     }});
-    await assert.rejects(kind === "order" ? client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: id}) : client.cancelBillingPlan({idempotencyKey: id}), ReadlintError);
+    await assert.rejects(kind === "order" ? client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: id}) : kind === "cancel" ? client.cancelBillingPlan({idempotencyKey: id}) : client.startPaidPlanNow(id, {idempotencyKey: id}), ReadlintError);
     assert.equal(calls, 1);
   }
   const client = new Readlint({apiKey: "key", fetch: async () => assert.fail("No unconfirmed request")});
@@ -90,4 +90,51 @@ test("CLI sends --start-now only for orders", async () => {
     assert.equal(await main(["billing", "cancel", "--json", "--api-key", "key", "--idempotency-key", id, "--start-now"]), 1);
     assert.equal(bodies.length, 2);
   } finally { globalThis.fetch = original; console.error = err; }
+});
+
+test("quotes send the plan, defaulting to starter", async () => {
+  const bodies = [];
+  const client = new Readlint({apiKey: "key", fetch: async (url, options) => { bodies.push(JSON.parse(options.body)); return new Response("{}"); }});
+  await client.createBillingQuote(); await client.createBillingQuote({plan: "starter"}); await client.createBillingQuote({plan: "pro"});
+  assert.deepEqual(bodies.map(body => body.plan), ["starter", "starter", "pro"]);
+});
+
+test("save_card_first keeps only Stripe or the website plan page", async () => {
+  for (const [url, safe] of [
+    ["https://readlint.com/app/billing/plan?plan=pro", true], ["https://checkout.stripe.com/c/test", true],
+    ["http://readlint.com/app/billing/plan?plan=pro", false], ["https://readlint.com/app/other", false],
+    ["https://readlint.com.evil.test/app/billing/plan", false], ["https://secret@readlint.com/app/billing/plan", false],
+  ]) {
+    const client = new Readlint({apiKey: "key", fetch: async () => new Response(JSON.stringify({detail: {code: "save_card_first", action_url: url}}), {status: 409})});
+    await assert.rejects(client.createBillingQuote({plan: "pro"}), error => { assert.equal(error.details.action_url, safe ? url : undefined); return true; });
+  }
+});
+
+test("CLI start-now reads the current order and validates flags", async () => {
+  const original = globalThis.fetch, log = console.log, err = console.error;
+  const requests = [], output = [], diagnostics = [];
+  let current = id;
+  globalThis.fetch = async (url, options) => {
+    requests.push([options.method, new URL(url).pathname, options.body ? JSON.parse(options.body) : null]);
+    return new Response(JSON.stringify(options.method === "GET" ? {current_order_id: current} : {started: true, order_id: id}));
+  };
+  console.log = value => output.push(value); console.error = value => diagnostics.push(value);
+  try {
+    const start = ["billing", "start-now", "--json", "--api-key", "key", "--idempotency-key", id];
+    assert.equal(await main(start), 0);
+    assert.deepEqual(requests.splice(0), [["GET", "/v1/billing/status", null], ["POST", "/v1/billing/start-now", {order_id: id}]]);
+    assert.equal(await main([...start, "--order-id", id]), 0);
+    assert.deepEqual(requests.splice(0), [["POST", "/v1/billing/start-now", {order_id: id}]]);
+    current = null;
+    assert.equal(await main(start), 1);
+    assert.equal(JSON.parse(diagnostics.at(-1)).error.code, "nothing_to_start");
+    assert.deepEqual(requests.splice(0).map(request => request[0]), ["GET"]);
+    for (const args of [["billing", "start-now", "--json", "--api-key", "key"], ["billing", "quote", "--json", "--api-key", "key", "--plan", "free"], ["billing", "quote", "--json", "--api-key", "key", "--order-id", id], ["billing", "cancel", "--json", "--api-key", "key", "--idempotency-key", id, "--plan", "pro"]]) {
+      assert.equal(await main(args), 1);
+      assert.equal(JSON.parse(diagnostics.at(-1)).error.code, "invalid_input");
+    }
+    assert.equal(requests.length, 0);
+    assert.equal(await main(["billing", "quote", "--json", "--api-key", "key", "--plan", "pro"]), 0);
+    assert.deepEqual(requests.splice(0), [["POST", "/v1/billing/quote", {plan: "pro"}]]);
+  } finally { globalThis.fetch = original; console.log = log; console.error = err; }
 });

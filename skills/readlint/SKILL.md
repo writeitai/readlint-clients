@@ -86,8 +86,8 @@ Command reference: https://readlint.com/docs/cli
 
 `npx readlint.com agent-permissions get --json` reads the account's saved billing
 choices. Only the owner can change them in Settings → Agent permissions.
-This command does not start a trial, confirm an order or cancel a plan;
-trial setup and paid orders through keys are still being prepared. A disabled billing choice does
+This command does not start a trial, confirm an order or cancel a plan.
+Only a human starts a trial; paid orders through keys are still being prepared. A disabled billing choice does
 not stop ordinary checks from consuming credits or incurring usage charges.
 MCP's four evaluation tools are unchanged.
 
@@ -95,16 +95,32 @@ MCP's four evaluation tools are unchanged.
 
 Read `npx readlint.com billing status --json` and
 `npx readlint.com agent-permissions get --json`.
-Get a nonbinding quote with `npx readlint.com billing quote --json`; present its full
-disclosure and dated legal links before any paid acceptance. An order command
-requires `--quote-id`, `--terms-version`, `--agree-to-pay` and an explicit
+Plans are `starter` (USD 5 a month, includes USD 5 of credits) and `pro`
+(USD 20 a month, includes USD 25 of credits); extra usage costs USD 0.12 per
+million input tokens. Get a nonbinding quote with
+`npx readlint.com billing quote --plan starter|pro --json` (default starter);
+present its full disclosure and dated legal links before any paid acceptance.
+
+If the quote fails with `save_card_first`, give its `action_url` (the
+readlint.com plan page) to the user. There a human chooses the plan, starts the
+14-day free trial or skips it, and saves a card; you cannot start a trial.
+Saving the card with the trial also orders the chosen plan from the trial's end:
+status shows `plan`, `current_order_id`, `first_charge_at` and
+`first_charge_total_cents`, and nothing is charged before that date. Cancelling
+before then costs nothing and the trial keeps running until its end. When
+status has `can_start_now: true` and the user asks to start the paid plan now,
+run `npx readlint.com billing start-now --idempotency-key UUID --json`; it ends
+the trial and charges the first fee today. It needs the owner's "Agents can
+confirm paid orders" setting.
+
+An order command requires `--quote-id`, `--terms-version`, `--agree-to-pay` and an explicit
 `--idempotency-key` UUID. When the quote has `start_now_required: true` (a
 consumer account), also pass `--start-now` only after the user asks to start the
 paid start described in the quote; read its disclosure and accepted Terms for timing and withdrawal charges.
 Key orders remain gated pending email/legal checks.
 Cancellation uses
 `npx readlint.com billing cancel --idempotency-key UUID --json`.
-Retain each mutation's UUID and exact input; read status after a lost response,
+Retain each mutation's UUID and exact input (order, cancel, start-now); read status after a lost response,
 then reuse the same instruction to recover. Never create a fresh quote or UUID
 merely to retry. A completed receipt returns its original outcome plus current
 state and cannot cancel a later plan.

@@ -41,6 +41,7 @@ try {
   assert.deepEqual(await client.createBillingPortal(), fixtures.billing_portal);
   assert.deepEqual(await client.confirmBillingOrder(fixtures.evaluation.id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: fixtures.evaluation.id, startNow: true}), fixtures.billing_order);
   assert.deepEqual(await client.cancelBillingPlan({idempotencyKey: fixtures.evaluation.id}), fixtures.billing_cancel);
+  assert.deepEqual(await client.startPaidPlanNow(fixtures.evaluation.id, {idempotencyKey: fixtures.evaluation.id}), fixtures["billing_start-now"]);
   const result = await client.evaluate("# Article", {idempotencyKey: "installed-once"});
   assert.equal(result.id, fixtures.evaluation.id);
   assert.equal(effects, 1);

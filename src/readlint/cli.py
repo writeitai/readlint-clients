@@ -89,9 +89,21 @@ def parser() -> argparse.ArgumentParser:
     actions = billing.add_subparsers(
         dest="billing_command", required=True, parser_class=Parser
     )
-    for name in ("status", "quote", "portal", "order", "cancel"):
+    for name in ("status", "quote", "portal", "order", "cancel", "start-now"):
         action = actions.add_parser(name, parents=[common])
-        if name in {"order", "cancel"}:
+        if name == "quote":
+            action.add_argument(
+                "--plan",
+                choices=["starter", "pro"],
+                default="starter",
+                help="Plan to quote; default starter",
+            )
+        if name == "start-now":
+            action.add_argument(
+                "--order-id",
+                help="Order to start; default the current_order_id in billing status",
+            )
+        if name in {"order", "cancel", "start-now"}:
             action.add_argument(
                 "--idempotency-key",
                 required=True,
@@ -183,7 +195,7 @@ def main() -> int:
                         if args.billing_command == "status":
                             result = client.get_billing_status()
                         elif args.billing_command == "quote":
-                            result = client.create_billing_quote()
+                            result = client.create_billing_quote(plan=args.plan)
                         elif args.billing_command == "portal":
                             result = client.create_billing_portal()
                         else:
@@ -192,6 +204,19 @@ def main() -> int:
                             if args.billing_command == "cancel":
                                 result = client.cancel_billing_plan(
                                     idempotency_key=submission_key
+                                )
+                            elif args.billing_command == "start-now":
+                                order_id = (
+                                    args.order_id
+                                    or client.get_billing_status()["current_order_id"]
+                                )
+                                if not order_id:
+                                    raise ReadlintError(
+                                        "nothing_to_start",
+                                        "No current order to start. Read billing status.",
+                                    )
+                                result = client.start_paid_plan_now(
+                                    order_id, idempotency_key=submission_key
                                 )
                             else:
                                 result = client.confirm_billing_order(

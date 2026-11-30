@@ -22,7 +22,8 @@ npx readlint.com agent-permissions get --json
 The response has `agents_can_start_trials`, `agents_can_confirm_paid_orders`
 and `agents_can_cancel_plans` booleans. Reads may be retried. Only the owner
 can change policy at https://readlint.com/app/settings#agent-permissions.
-Keys can read billing, request quotes, cancel plans and get Stripe links when billing is available. Trial setup and key paid orders are still being prepared.
+Keys can read billing, request quotes, start a scheduled plan now, cancel plans and get Stripe links when billing is available.
+Only a human starts a trial, from the plan link a quote returns. Key paid orders are still being prepared.
 Ordinary checks continue to use credits and incur usage charges under the
 account's plan. MCP remains limited to evaluations.
 
@@ -30,13 +31,36 @@ account's plan. MCP remains limited to evaluations.
 
 ```sh
 npx readlint.com billing status --json
-npx readlint.com billing quote --json
+npx readlint.com billing quote --plan pro --json
 npx readlint.com billing portal --json
 npx readlint.com billing cancel --idempotency-key "$CANCEL_UUID" --json
+npx readlint.com billing start-now --idempotency-key "$START_UUID" --json
 npx readlint.com billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --start-now --idempotency-key "$ORDER_UUID" --json
 ```
 
-Review the full quote and its dated legal links before confirming. Order/cancel
+Plans: `starter` (USD 5 a month, includes USD 5 of credits) and `pro` (USD 20 a
+month, includes USD 25 of credits). Extra usage costs USD 0.12 per million input
+tokens on both. Billing status lists `plans`, `trial_days`, `trial_credits_cents`
+and `usage_rate_cents_per_million`. A quote without a plan, including from
+clients before 0.9.0, is for `starter`; plan choice and start-now need 0.9.0.
+
+Without a saved card, a quote fails with `save_card_first` and an `action_url`
+such as `https://readlint.com/app/billing/plan?plan=pro`. Give that link to a
+human: on that page they choose the plan, start the 14-day free trial (with USD 1
+of credits) or skip it, and save a card. Agents cannot start trials. Saving the
+card with the trial also orders the chosen plan from the trial's end date: status
+shows `plan`, `current_order_id`, `first_charge_at` and
+`first_charge_total_cents`, and nothing is charged before that date. Cancel
+before then and nothing is charged; the trial keeps running until its end.
+When status has `can_start_now: true`, starting now ends the trial and charges
+the first fee today. It needs the owner's "Agents can confirm paid orders"
+setting; do it only when the user asks to start the paid plan now. Without a
+running trial and scheduled order it fails with `nothing_to_start`.
+
+`billing start-now` starts the status's `current_order_id`; pass `--order-id`
+to name it. `--plan` takes `starter` (default) or `pro`.
+
+Review the full quote and its dated legal links before confirming. Order/cancel/start-now
 require a UUID you retain. There is no `--yes` substitute for `--agree-to-pay`.
 Consumers must also pass `--start-now`: the paid plan starts as described in the quote, and
 withdrawal charges follow the quote’s disclosure and accepted Terms. The quote's

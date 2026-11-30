@@ -11,6 +11,10 @@
             "title": "Business",
             "type": "boolean"
           },
+          "can_start_now": {
+            "title": "Can Start Now",
+            "type": "boolean"
+          },
           "cancelled_at": {
             "anyOf": [
               {
@@ -27,9 +31,43 @@
             "title": "Credits Remaining Cents",
             "type": "number"
           },
+          "current_order_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Order Id"
+          },
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
+          },
+          "first_charge_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Charge At"
+          },
+          "first_charge_total_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Charge Total Cents"
           },
           "fractional_balance_cents": {
             "title": "Fractional Balance Cents",
@@ -41,6 +79,17 @@
             },
             "title": "Invoices",
             "type": "array"
+          },
+          "monthly_fee_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Fee Cents"
           },
           "order_id": {
             "anyOf": [
@@ -120,6 +169,31 @@
             ],
             "title": "Period Kind"
           },
+          "plan": {
+            "anyOf": [
+              {
+                "enum": [
+                  "starter",
+                  "pro"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanView"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "start_lines": {
+            "$ref": "#/components/schemas/StartLines"
+          },
           "suspended": {
             "title": "Suspended",
             "type": "boolean"
@@ -127,6 +201,14 @@
           "trial_available": {
             "title": "Trial Available",
             "type": "boolean"
+          },
+          "trial_credits_cents": {
+            "title": "Trial Credits Cents",
+            "type": "integer"
+          },
+          "trial_days": {
+            "title": "Trial Days",
+            "type": "integer"
           },
           "trial_ends_at": {
             "anyOf": [
@@ -143,6 +225,10 @@
           "usage_above_credits_cents": {
             "title": "Usage Above Credits Cents",
             "type": "number"
+          },
+          "usage_rate_cents_per_million": {
+            "title": "Usage Rate Cents Per Million",
+            "type": "integer"
           }
         },
         "required": [
@@ -160,6 +246,17 @@
           "usage_above_credits_cents",
           "fractional_balance_cents",
           "invoices",
+          "plans",
+          "trial_days",
+          "trial_credits_cents",
+          "usage_rate_cents_per_million",
+          "start_lines",
+          "plan",
+          "monthly_fee_cents",
+          "current_order_id",
+          "first_charge_at",
+          "first_charge_total_cents",
+          "can_start_now",
           "order_id",
           "order_state",
           "access_active",
@@ -227,6 +324,11 @@
             "title": "Expires At",
             "type": "string"
           },
+          "first_charge_at": {
+            "format": "date-time",
+            "title": "First Charge At",
+            "type": "string"
+          },
           "first_charge_timing": {
             "title": "First Charge Timing",
             "type": "string"
@@ -235,8 +337,20 @@
             "title": "Monthly Credits Cents",
             "type": "integer"
           },
+          "plan": {
+            "enum": [
+              "starter",
+              "pro"
+            ],
+            "title": "Plan",
+            "type": "string"
+          },
           "plan_line": {
             "title": "Plan Line",
+            "type": "string"
+          },
+          "plan_name": {
+            "title": "Plan Name",
             "type": "string"
           },
           "privacy_url": {
@@ -303,6 +417,9 @@
           "expires_at",
           "plan_line",
           "start_now_required",
+          "plan",
+          "plan_name",
+          "first_charge_at",
           "currency",
           "monthly_credits_cents",
           "usage_rate_cents_per_million",
@@ -1149,6 +1266,66 @@
         "title": "PhraseResult",
         "type": "object"
       },
+      "PlanStartedNow": {
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/AgentBillingStatus"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          },
+          "started": {
+            "const": true,
+            "title": "Started",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started",
+          "order_id",
+          "current",
+          "retryable"
+        ],
+        "title": "PlanStartedNow",
+        "type": "object"
+      },
+      "PlanView": {
+        "properties": {
+          "code": {
+            "enum": [
+              "starter",
+              "pro"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "credits_cents": {
+            "title": "Credits Cents",
+            "type": "integer"
+          },
+          "monthly_cents": {
+            "title": "Monthly Cents",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "monthly_cents",
+          "credits_cents"
+        ],
+        "title": "PlanView",
+        "type": "object"
+      },
       "PortalLink": {
         "properties": {
           "url": {
@@ -1213,6 +1390,55 @@
           "unsure"
         ],
         "title": "ProseResult",
+        "type": "object"
+      },
+      "QuoteInstruction": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "default": "starter",
+            "enum": [
+              "starter",
+              "pro"
+            ],
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "title": "QuoteInstruction",
+        "type": "object"
+      },
+      "StartLines": {
+        "properties": {
+          "now": {
+            "title": "Now",
+            "type": "string"
+          },
+          "trial": {
+            "title": "Trial",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trial",
+          "now"
+        ],
+        "title": "StartLines",
+        "type": "object"
+      },
+      "StartNowInstruction": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "StartNowInstruction",
         "type": "object"
       },
       "ValidationDetail": {
@@ -1772,6 +1998,23 @@
     "/v1/billing/quote": {
       "post": {
         "operationId": "createBillingQuote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/QuoteInstruction"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -1858,6 +2101,124 @@
           }
         ],
         "summary": "Quote",
+        "tags": [
+          "client",
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/start-now": {
+      "post": {
+        "description": "End the trial and charge the order's first fee today (D17).",
+        "operationId": "startPaidPlanNow",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartNowInstruction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStartedNow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PermissionErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ],
+                  "title": "Response 403 Startpaidplannow"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "AccountBearer": []
+          }
+        ],
+        "summary": "Start Now",
         "tags": [
           "client",
           "billing"

@@ -31,9 +31,10 @@ try {
   const file = join(temporary, "post.md");
   await writeFile(file, "# Article");
   for (const args of [
-    ["billing", "status"], ["billing", "quote"], ["billing", "portal"],
+    ["billing", "status"], ["billing", "quote", "--plan", "pro"], ["billing", "portal"],
     ["billing", "order", "--quote-id", fixtures.evaluation.id, "--terms-version", "2026-11-25", "--agree-to-pay", "--start-now", "--idempotency-key", fixtures.evaluation.id],
     ["billing", "cancel", "--idempotency-key", fixtures.evaluation.id],
+    ["billing", "start-now", "--order-id", fixtures.evaluation.id, "--idempotency-key", fixtures.evaluation.id],
     ["agent-permissions", "get"], ["login"], ["check", file, "--title", "Contract", "--description", "Context", "--idempotency-key", "contract-key"],
     ["list", "--limit", "3", "--offset", "2"], ["get", fixtures.evaluation.id], ["delete", fixtures.evaluation.id],
   ]) { assert.equal(await main(["--api-key", "rlk_contract", "--json", "--timeout", "0.1234", ...args]), 0); JSON.parse(writes.pop()); }

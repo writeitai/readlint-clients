@@ -17,29 +17,51 @@ with Readlint() as client:
 The response has `agents_can_start_trials`, `agents_can_confirm_paid_orders`
 and `agents_can_cancel_plans` booleans. Reads may be retried. Only the owner
 can change policy at https://readlint.com/app/settings#agent-permissions.
-Keys can read billing, request quotes, cancel plans and get Stripe links when billing is available. Trial setup and key paid orders are still being prepared.
+Keys can read billing, request quotes, start a scheduled plan now, cancel plans and get Stripe links when billing is available.
+Only a human starts a trial, from the plan link a quote returns. Key paid orders are still being prepared.
 Ordinary checks continue to use credits and incur usage charges under the
 account's plan. MCP remains limited to evaluations.
 
 ## Billing
 
-`get_billing_status()`, `create_billing_quote()` and `create_billing_portal()`
-return typed dictionaries. `confirm_billing_order(quote_id, terms_version=...,
+Plans: `starter` (USD 5 a month, includes USD 5 of credits) and `pro` (USD 20 a
+month, includes USD 25 of credits). Extra usage costs USD 0.12 per million input
+tokens on both. Billing status lists `plans`, `trial_days`, `trial_credits_cents`
+and `usage_rate_cents_per_million`. A quote without a plan, including from
+clients before 0.9.0, is for `starter`; plan choice and start-now need 0.9.0.
+
+Without a saved card, a quote fails with `save_card_first` and an `action_url`
+such as `https://readlint.com/app/billing/plan?plan=pro`. Give that link to a
+human: on that page they choose the plan, start the 14-day free trial (with USD 1
+of credits) or skip it, and save a card. Agents cannot start trials. Saving the
+card with the trial also orders the chosen plan from the trial's end date: status
+shows `plan`, `current_order_id`, `first_charge_at` and
+`first_charge_total_cents`, and nothing is charged before that date. Cancel
+before then and nothing is charged; the trial keeps running until its end.
+When status has `can_start_now: true`, starting now ends the trial and charges
+the first fee today. It needs the owner's "Agents can confirm paid orders"
+setting; do it only when the user asks to start the paid plan now. Without a
+running trial and scheduled order it fails with `nothing_to_start`.
+
+`get_billing_status()`, `create_billing_quote(plan="starter")` (or `"pro"`) and
+`create_billing_portal()` return typed dictionaries.
+`start_paid_plan_now(order_id, idempotency_key=...)` starts the status's
+`current_order_id` now. `confirm_billing_order(quote_id, terms_version=...,
 paid_order_confirmed=True, idempotency_key=..., start_now=False)` requires explicit consent.
 Consumers must pass `start_now=True`: the paid plan starts as described in the quote, and withdrawal charges follow the quote disclosure and accepted Terms. The quote's `start_now_required`
 says when it is needed; status `business` is true for business accounts, which
 do not need it. Without it, a consumer order fails with `start_now_required`.
 `cancel_billing_plan(idempotency_key=...)` freezes the original target.
-Both mutation keys are caller-supplied UUIDs, with no automatic retries.
+All mutation keys are caller-supplied UUIDs, with no automatic retries.
 Read status after uncertainty and reuse the same input to recover.
 
-Quote/order/cancel responses export `BillingQuote`, `BillingOrder`,
-`BillingCancellation`, `BillingStatus` and `BillingPortal` types. Accepted outcome
+Quote/order/cancel/start-now responses export `BillingQuote`, `BillingOrder`,
+`BillingCancellation`, `BillingStartedNow`, `PlanView`, `BillingStatus` and `BillingPortal` types. Accepted outcome
 and current payment/access state are separate. A declined/authentication invoice
 has a private action link; use it for the human payment step, then read status.
 Key orders remain gated pending contract-email and legal verification.
 `ReadlintError` preserves validated permission `action`, `settings_url` and
-`retryable`, and known Stripe recovery `action_url`. `as_dict()` includes them
+`retryable`, and known Stripe or plan-page recovery `action_url`. `as_dict()` includes them
 when present. Other server text stays sanitized.
 
 Consumer orders require an explicit start request. If an older client shows
