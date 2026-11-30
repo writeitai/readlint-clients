@@ -55,9 +55,9 @@ PyPI publishing is prepared in the same workflow and enabled only when
 `PYPI_TRUSTED_PUBLISHING` is `true` on the repository. Before enabling it, add
 PyPI's pending trusted publisher for project `readlint`, owner `writeitai`,
 repository `readlint-clients`, workflow `release.yml`, environment `release`.
-No upload token belongs in the repository. GitHub Releases are the current
-install channel; do not document `pip install readlint` until its PyPI release
-has been verified. Re-running a release verifies its required assets and checksums without
+No upload token belongs in the repository. PyPI (`readlint`) and npm
+(`readlint.com`) are the install channels; GitHub Releases keep every
+version's archives and checksums. Re-running a release verifies its required assets and checksums without
 replacing them. A failed upload leaves a draft; an incomplete draft fails
 verification and needs repair before publication. Never replace a published
 version's bytes.
@@ -75,8 +75,8 @@ Adapted from public `writeitai/mountable` revision
 
 readlint.com uses an expiring account API key. It has no refresh-token,
 filesystem, gateway, S3 or capture code. Account management, browser sessions
-and browser approval stay in the hosted web app; client methods expose the
-four evaluation operations, device login and agent-policy reads. Backend changes need coordinated
+and browser approval stay in the hosted web app; client methods expose all
+twelve public operations listed in `contracts/clients.json`. Backend changes need coordinated
 client updates. The response types follow the public `https://readlint.com/v1/openapi.json`
 contract; backend implementation and production inventory stay private.
 

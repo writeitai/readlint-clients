@@ -69,7 +69,7 @@ def load_credentials(api: str) -> str:
     except (OSError, ValueError, KeyError, TypeError):
         raise ReadlintError(
             "authentication_required",
-            "No usable saved login. Run `readlint login` or set READLINT_API_KEY.",
+            "No usable saved login. Run `uvx readlint login` or set READLINT_API_KEY.",
         ) from None
 
 
@@ -140,9 +140,9 @@ def login(client: Readlint, show_code: Callable[[str, str], None]) -> None:
         except (KeyError, TypeError, ValueError):
             raise ReadlintError(
                 "invalid_response",
-                "Invalid token response. Run `readlint login` again.",
+                "Invalid token response. Run `uvx readlint login` again.",
             ) from None
         return
     raise ReadlintError(
-        "expired_token", "The code expired; run `readlint login` again."
+        "expired_token", "The code expired; run `uvx readlint login` again."
     )

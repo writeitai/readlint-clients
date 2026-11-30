@@ -189,5 +189,5 @@ def test_input_validation_before_network():
 
 def test_missing_credentials(monkeypatch):
     monkeypatch.delenv("READLINT_API_KEY", raising=False)
-    with Readlint() as client, pytest.raises(ReadlintError, match="readlint login"):
+    with Readlint() as client, pytest.raises(ReadlintError, match="uvx readlint login"):
         client.list_evaluations()

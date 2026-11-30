@@ -6,11 +6,17 @@ The maintained installation, authentication, examples and recovery guide is at
 The on-site guides are the source of user instructions. This repository keeps
 implementation and [development/release notes](development.md).
 
+The examples use `npx readlint.com` (Node.js 22+). With Python 3.11+ and uv,
+use `uvx readlint` instead. Use a bare `readlint` only after
+`npm install -g readlint.com` or `uv tool install readlint`, and check first
+that `readlint version --json` prints `{"version": ...}`: the npm package
+named `readlint` is an unrelated tool.
+
 
 ## Read agent permissions
 
 ```sh
-readlint agent-permissions get --json
+npx readlint.com agent-permissions get --json
 ```
 
 The response has `agents_can_start_trials`, `agents_can_confirm_paid_orders`
@@ -23,11 +29,11 @@ account's plan. MCP remains limited to evaluations.
 ## Billing
 
 ```sh
-readlint billing status --json
-readlint billing quote --json
-readlint billing portal --json
-readlint billing cancel --idempotency-key "$CANCEL_UUID" --json
-readlint billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --start-now --idempotency-key "$ORDER_UUID" --json
+npx readlint.com billing status --json
+npx readlint.com billing quote --json
+npx readlint.com billing portal --json
+npx readlint.com billing cancel --idempotency-key "$CANCEL_UUID" --json
+npx readlint.com billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --start-now --idempotency-key "$ORDER_UUID" --json
 ```
 
 Review the full quote and its dated legal links before confirming. Order/cancel

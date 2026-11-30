@@ -128,7 +128,7 @@ def call_tool(
         # The SDK's default exception rendering can echo raw input or secrets.
         problem = {
             "code": "internal_error",
-            "message": "Restart readlint mcp or update the package. For a submission, retain the same key and input.",
+            "message": "Restart `uvx readlint mcp` or update the package. For a submission, retain the same key and input.",
         }
     return _result({"error": problem}, error=True)
 

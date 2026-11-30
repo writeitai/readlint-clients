@@ -40,7 +40,7 @@ export async function callTool(name: string, args: unknown, options: ReadlintOpt
     failed = true;
     const problem = error instanceof ReadlintError ? errorBody(error) : error instanceof TypeError || error instanceof z.ZodError ? {
       code: "invalid_input", message: "Check the tool name, input schema, UUID, API origin and credential file permissions before retrying.",
-    } : {code: "internal_error", message: "Restart readlint mcp or update the package. For a submission, retain the same key and input."};
+    } : {code: "internal_error", message: "Restart `npx readlint.com mcp` or update the package. For a submission, retain the same key and input."};
     if (error instanceof ReadlintError && name === "evaluate_article") problem.idempotency_key = (args as Record<string, unknown>).idempotency_key;
     body = {error: problem};
   }

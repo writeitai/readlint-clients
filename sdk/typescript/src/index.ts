@@ -9,7 +9,7 @@ export type {
 } from "./gen/types.gen.js";
 
 const RECOVERY: Record<string, string> = {
-  authentication_required: "Pass apiKey or set READLINT_API_KEY; obtain a key in the web app or with readlint login.",
+  authentication_required: "Pass apiKey or set READLINT_API_KEY; obtain a key in the web app or with `npx readlint.com login`.",
   evaluation_credit_exhausted: "Check your evaluation credit in the web app.",
   evaluation_not_allowed: "Ask support@readlint.com for evaluation access.",
   evaluation_disabled: "Try again later with the same idempotency key and article.",
