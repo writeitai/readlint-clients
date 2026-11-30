@@ -27,7 +27,7 @@ from readlint.types import (
 DEFAULT_BASE_URL = "https://readlint.com"
 
 _RECOVERY = {
-    "authentication_required": "Run `readlint login` or set a valid READLINT_API_KEY.",
+    "authentication_required": "Run `uvx readlint login` or set a valid READLINT_API_KEY.",
     "evaluation_credit_exhausted": "Check your evaluation credit in the web app.",
     "evaluation_not_allowed": "Ask support@readlint.com for evaluation access.",
     "evaluation_disabled": "Try again later with the same idempotency key and article.",
@@ -49,9 +49,9 @@ _RECOVERY = {
     "invalid_page_size": "Choose a smaller --limit.",
     "authorization_pending": "Approve the code in the web app.",
     "slow_down": "Wait longer before polling again.",
-    "access_denied": "Approval was denied, used, or canceled; run `readlint login` again.",
-    "expired_token": "The code expired; run `readlint login` again.",
-    "invalid_grant": "The device request is invalid; run `readlint login` again.",
+    "access_denied": "Approval was denied, used, or canceled; run `uvx readlint login` again.",
+    "expired_token": "The code expired; run `uvx readlint login` again.",
+    "invalid_grant": "The device request is invalid; run `uvx readlint login` again.",
     "unsupported_grant_type": "Update the readlint package and try login again.",
 }
 

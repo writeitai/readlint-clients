@@ -25,7 +25,7 @@ export async function loadCredentials(api: string): Promise<string> {
       return data.access_token;
     } finally { await file.close(); }
   } catch {
-    throw new ReadlintError("authentication_required", "No usable saved login. Run `readlint login` or set READLINT_API_KEY.");
+    throw new ReadlintError("authentication_required", "No usable saved login. Run `npx readlint.com login` or set READLINT_API_KEY.");
   }
 }
 
@@ -61,7 +61,7 @@ export async function login(client: Readlint): Promise<void> {
     try {
       const token = await client.createDeviceToken(code.device_code);
       if (typeof token.access_token !== "string" || !token.access_token || !Number.isFinite(token.expires_in) || token.expires_in <= 0 ||
-          typeof token.token_type !== "string" || token.token_type.toLowerCase() !== "bearer") throw new ReadlintError("invalid_response", "Invalid token response. Run `readlint login` again.");
+          typeof token.token_type !== "string" || token.token_type.toLowerCase() !== "bearer") throw new ReadlintError("invalid_response", "Invalid token response. Run `npx readlint.com login` again.");
       await saveCredentials(client.baseUrl, token.access_token, token.expires_in);
       return;
     } catch (error) {
@@ -72,5 +72,5 @@ export async function login(client: Readlint): Promise<void> {
       throw error;
     }
   }
-  throw new ReadlintError("expired_token", "The code expired; run `readlint login` again.");
+  throw new ReadlintError("expired_token", "The code expired; run `npx readlint.com login` again.");
 }

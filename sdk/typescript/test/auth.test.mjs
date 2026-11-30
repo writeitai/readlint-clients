@@ -13,7 +13,7 @@ test("saved credentials reject expired, wrong-origin, readable and symlink files
     assert.equal(await loadCredentials("https://readlint.com"), "rlk_shared");
     await assert.rejects(loadCredentials("https://other.example"), {code: "authentication_required"});
     await chmod(credentialsPath(), 0o644);
-    await assert.rejects(loadCredentials("https://readlint.com"), {code: "authentication_required"});
+    await assert.rejects(loadCredentials("https://readlint.com"), {code: "authentication_required", message: /npx readlint\.com login/});
     await saveCredentials("https://readlint.com", "rlk_shared", -1);
     await assert.rejects(loadCredentials("https://readlint.com"), {code: "authentication_required"});
     const target = join(temporary, "target");

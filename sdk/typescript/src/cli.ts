@@ -104,7 +104,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     return 0;
   } catch (error) {
     const problem: Record<string, unknown> = error instanceof ReadlintError ? {code: error.code, message: error.message, status: error.status, evaluation_id: error.evaluationId, ...error.details} : {
-      code: "invalid_input", message: "Check the command, UTF-8 input file, URL and credential file permissions. Run `readlint --help`.",
+      code: "invalid_input", message: "Check the command, UTF-8 input file, URL and credential file permissions. Run `npx readlint.com --help`.",
     };
     if (submissionKey) problem.idempotency_key = submissionKey;
     console.error(machine ? JSON.stringify({error: problem}) : `${problem.code}: ${problem.message}${problem.settings_url ? ` ${problem.action} ${problem.settings_url}` : problem.action_url ? ` ${problem.action_url}` : ""}`);

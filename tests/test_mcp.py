@@ -73,7 +73,7 @@ def test_missing_credentials(monkeypatch, tmp_path):
     assert result.isError
     assert result.structuredContent is not None
     assert result.structuredContent["error"]["code"] == "authentication_required"
-    assert "readlint login" in result.structuredContent["error"]["message"]
+    assert "uvx readlint login" in result.structuredContent["error"]["message"]
 
 
 def test_unexpected_error_does_not_echo_secrets(monkeypatch):

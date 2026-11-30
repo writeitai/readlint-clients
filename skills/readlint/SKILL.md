@@ -10,11 +10,13 @@ when you have a shell; use the local MCP tools when you do not.
 
 ## Setup
 
-Prefer an existing `readlint` installation. With Node.js 22+, use
-`npx readlint.com`. Python 3.11+ users with uv can use `uvx readlint`.
+With Node.js 22+, run the CLI as `npx readlint.com`, as in the examples
+below. Python 3.11+ users with uv can use `uvx readlint` instead. Use a
+`readlint` already on PATH only if `readlint version --json` prints
+`{"version": ...}`; the npm package named `readlint` is an unrelated tool.
 Install prerequisites and authenticate using https://readlint.com/docs/cli.
 
-Use `readlint login` for device approval, or an API key supplied through
+Use `npx readlint.com login` for device approval, or an API key supplied through
 `READLINT_API_KEY`. Ask the user to approve the displayed code when needed.
 Never put credentials in prompts, tool arguments or logs. MCP configuration:
 https://readlint.com/docs/mcp
@@ -28,8 +30,8 @@ evaluations after every edit.
 Choose a unique submission key and retain it with the exact draft and options:
 
 ```sh
-readlint evaluate "article.md" --idempotency-key "draft-review-unique-key" --json
-readlint get "EVALUATION_UUID" --json
+npx readlint.com evaluate "article.md" --idempotency-key "draft-review-unique-key" --json
+npx readlint.com get "EVALUATION_UUID" --json
 ```
 
 The MCP equivalent is `evaluate_article` with `article` and
@@ -82,7 +84,7 @@ Command reference: https://readlint.com/docs/cli
 
 ## Read agent policy
 
-`readlint agent-permissions get --json` reads the account's saved billing
+`npx readlint.com agent-permissions get --json` reads the account's saved billing
 choices. Only the owner can change them in Settings → Agent permissions.
 This command does not start a trial, confirm an order or cancel a plan;
 trial setup and paid orders through keys are still being prepared. A disabled billing choice does
@@ -91,15 +93,17 @@ MCP's four evaluation tools are unchanged.
 
 ### Billing instructions
 
-Read `readlint billing status --json` and `readlint agent-permissions get --json`.
-Get a nonbinding quote with `readlint billing quote --json`; present its full
+Read `npx readlint.com billing status --json` and
+`npx readlint.com agent-permissions get --json`.
+Get a nonbinding quote with `npx readlint.com billing quote --json`; present its full
 disclosure and dated legal links before any paid acceptance. An order command
 requires `--quote-id`, `--terms-version`, `--agree-to-pay` and an explicit
 `--idempotency-key` UUID. When the quote has `start_now_required: true` (a
 consumer account), also pass `--start-now` only after the user asks to start the
 paid start described in the quote; read its disclosure and accepted Terms for timing and withdrawal charges.
 Key orders remain gated pending email/legal checks.
-Cancellation uses `readlint billing cancel --idempotency-key UUID --json`.
+Cancellation uses
+`npx readlint.com billing cancel --idempotency-key UUID --json`.
 Retain each mutation's UUID and exact input; read status after a lost response,
 then reuse the same instruction to recover. Never create a fresh quote or UUID
 merely to retry. A completed receipt returns its original outcome plus current

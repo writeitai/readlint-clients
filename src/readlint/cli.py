@@ -16,7 +16,7 @@ class Parser(argparse.ArgumentParser):
     def error(self, message: str) -> NoReturn:
         # argparse messages may echo a mistyped API key. Keep errors input-free.
         raise ValueError(
-            "Invalid command or arguments. Run `readlint --help` or `<command> --help`."
+            "Invalid command or arguments. Run `uvx readlint --help` or `uvx readlint <command> --help`."
         )
 
 
@@ -220,7 +220,7 @@ def main() -> int:
     except (ValueError, OSError, UnicodeError):
         problem = {
             "code": "invalid_input",
-            "message": "Check the command, UTF-8 input file, URL and credential file permissions. Run `readlint --help`.",
+            "message": "Check the command, UTF-8 input file, URL and credential file permissions. Run `uvx readlint --help`.",
         }
     except KeyboardInterrupt:
         problem = {
