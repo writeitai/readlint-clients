@@ -30,6 +30,8 @@ def repository(tmp_path):
         ("docs", "false"),
         ("prefect", "false"),
         ("prefect-docs", "false"),
+        ("traffic", "true"),
+        ("traffic-docs", "false"),
         ("code", "true"),
         ("typescript", "false"),
         ("contract", "false"),
@@ -49,6 +51,8 @@ def test_classification(repository, change, expected):
             "docs": "README.md",
             "prefect": "examples/prefect-review/review.py",
             "prefect-docs": "examples/prefect-review/README.md",
+            "traffic": "examples/deployment-traffic-switch/demo.py",
+            "traffic-docs": "examples/deployment-traffic-switch/README.md",
             "code": "src/module.py",
             "typescript": "sdk/typescript/src/index.ts",
             "contract": "contracts/openapi.json",
@@ -82,7 +86,9 @@ def test_classification(repository, change, expected):
         else "false"
     )
     assert flags["contract"] == (
-        "false" if change in {"docs", "prefect", "prefect-docs"} else "true"
+        "false"
+        if change in {"docs", "prefect", "prefect-docs", "traffic", "traffic-docs"}
+        else "true"
     )
     assert flags["prefect"] == (
         "true" if change in {"prefect", "workflow", "unknown", "rename"} else "false"

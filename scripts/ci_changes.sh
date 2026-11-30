@@ -15,6 +15,8 @@ if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]]; then
       README.md|AGENTS.md|LICENSE|docs/*|.agents/*|skills-lock.json|sdk/typescript/README.md|sdk/typescript/LICENSE|'') ;;
       examples/prefect-review/*.md) ;;
       examples/prefect-review/*) prefect=true ;;
+      examples/deployment-traffic-switch/*.md) ;;
+      examples/deployment-traffic-switch/*) python=true ;;
       src/*|tests/*|pyproject.toml|uv.lock|scripts/smoke.py) python=true; contract=true ;;
       sdk/typescript/*) typescript=true; contract=true ;;
       contracts/fixtures.json) typescript=true; contract=true ;;
