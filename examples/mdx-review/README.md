@@ -12,7 +12,7 @@ The CLI is readlint.com's command-line program, distributed as the Python
 package `readlint`. The Python package manager uv supplies `uvx`, which runs
 the CLI without installing a local project. Follow the
 [CLI guide](https://readlint.com/docs/cli) to install uv and sign in, then use
-version `readlint==0.6.0` as shown below.
+version `readlint==0.8.0` as shown below.
 
 - `article.mdx` is synthetic source with literal prose, a literal caption,
   imports, exports, fenced code and computed JSX. Components, an image and a
@@ -36,7 +36,7 @@ The private directory retains the exact submitted source and recovery key.
   printf 'Private review directory: %s\n' "$review_dir"
   cp article.mdx "$review_dir/article.mdx" || exit 1
   python3 -c 'import uuid; print(uuid.uuid4())' > "$review_dir/key.txt" || exit 1
-  uvx --from readlint==0.6.0 readlint check "$review_dir/article.mdx" \
+  uvx --from readlint==0.8.0 readlint check "$review_dir/article.mdx" \
     --idempotency-key "$(cat "$review_dir/key.txt")" --json \
     > "$review_dir/evaluation.json" || exit 1
   python3 inspect_report.py "$review_dir/article.mdx" "$review_dir/evaluation.json"
@@ -44,7 +44,7 @@ The private directory retains the exact submitted source and recovery key.
 ```
 
 Retain the printed directory path. For `status: running`, get the saved ID
-from `evaluation.json`. Replace `ID` in `uvx --from readlint==0.6.0 readlint
+from `evaluation.json`. Replace `ID` in `uvx --from readlint==0.8.0 readlint
 get ID --json` with that saved value to fetch the review. Save the response
 to a new private file before inspecting it.
 Only a `complete` evaluation with a report can be inspected. A failed status

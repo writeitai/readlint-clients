@@ -6,7 +6,7 @@ Use the [report-to-revision guide](https://readlint.com/docs/report-to-revision)
 
 ## Check one draft
 
-Install Python 3.11 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/), the tool that runs the pinned Python package. The commands use the released readlint.com command-line tool, version 0.6.0. [Sign in or configure an API key](https://readlint.com/docs/cli) first. Each new evaluation uses your account's normal credits and billing.
+Install Python 3.11 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/), the tool that runs the pinned Python package. The commands use the released readlint.com command-line tool, version 0.8.0. [Sign in or configure an API key](https://readlint.com/docs/cli) first. Each new evaluation uses your account's normal credits and billing.
 
 From the repository root, run this setup once in a dedicated shell:
 
@@ -26,14 +26,14 @@ A submission key identifies one evaluation request, so repeating the same source
 Submit the starting draft below. Check the command's exit status before reading the JSON. An error goes to stderr and exits nonzero. After a lost response, repeat only this command with the original directory, key and unchanged file:
 
 ```sh
-uvx --from readlint==0.6.0 readlint check examples/report-to-revision/before.md \
+uvx --from readlint==0.8.0 readlint check examples/report-to-revision/before.md \
   --idempotency-key "$(cat "$REPORT_DIR/before.key")" --json \
   > "$REPORT_DIR/before-response.json"
 ```
 
 An HTTP or authentication failure is not a report. See [limits and recovery](https://readlint.com/docs/limits) before retrying a failed evaluation.
 
-Open `before-response.json` locally. If `status` is `running`, wait 15–30 seconds, then use its `id` in `uvx --from readlint==0.6.0 readlint get EVALUATION_UUID --json`. Save that response to `"$REPORT_DIR/before-complete.json"`. Repeat reads until `status` is `complete` and `report` is present. If the first response was already complete, keep it as the complete report. Stop on `failed` and inspect `error_code`.
+Open `before-response.json` locally. If `status` is `running`, wait 15–30 seconds, then use its `id` in `uvx --from readlint==0.8.0 readlint get EVALUATION_UUID --json`. Save that response to `"$REPORT_DIR/before-complete.json"`. Repeat reads until `status` is `complete` and `report` is present. If the first response was already complete, keep it as the complete report. Stop on `failed` and inspect `error_code`.
 
 ## Check the revised draft deliberately
 
@@ -46,7 +46,7 @@ Read the starting report and the source changes before choosing another paid eva
 Submit the revision. To recover a lost response, repeat only this command with its original directory, key and unchanged file:
 
 ```sh
-uvx --from readlint==0.6.0 readlint check examples/report-to-revision/after.md \
+uvx --from readlint==0.8.0 readlint check examples/report-to-revision/after.md \
   --idempotency-key "$(cat "$REPORT_DIR/after.key")" --json \
   > "$REPORT_DIR/after-response.json"
 ```

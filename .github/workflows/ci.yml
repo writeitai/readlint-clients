@@ -158,5 +158,5 @@ jobs:
         working-directory: examples/prefect-review
         run: |
           uv run --no-project --python 3.12 \
-            --with prefect==3.9.5 --with readlint==0.6.0 --with pytest==9.1.1 \
+            --with prefect==3.9.5 --with readlint==0.8.0 --with pytest==9.1.1 \
             pytest test_flow.py -q

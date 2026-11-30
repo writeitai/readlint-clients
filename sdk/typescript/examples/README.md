@@ -24,7 +24,7 @@ npm --prefix sdk/typescript run build:examples
 npm --prefix sdk/typescript test
 ```
 
-The example uses the exported `Readlint` and response types from SDK 0.6.0.
+The example uses the exported `Readlint` and response types from SDK 0.8.0.
 It is repository example code, outside the published package. The synthetic
 fixture at `fixtures/checklist-report.json` has invented results and a distant
 expiry for repeatable tests. Tests never contact the hosted API.
