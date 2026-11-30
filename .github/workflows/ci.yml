@@ -26,6 +26,7 @@ jobs:
       python: ${{ steps.changes.outputs.python }}
       typescript: ${{ steps.changes.outputs.typescript }}
       contract: ${{ steps.changes.outputs.contract }}
+      prefect: ${{ steps.changes.outputs.prefect }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,3 +137,26 @@ jobs:
           uv run --locked ruff check .
           uv run --locked pyright
       - run: uv run --locked pytest contracts tests
+
+  prefect:
+    name: Local Prefect recovery example
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.prefect != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.12.6'
+          python-version: '3.12'
+      - run: uvx --from ruff==0.16.9 ruff format --check examples/prefect-review
+      - run: uvx --from ruff==0.16.9 ruff check examples/prefect-review
+      - name: Actual local framework failure boundaries
+        working-directory: examples/prefect-review
+        run: |
+          uv run --no-project --python 3.12 \
+            --with prefect==3.9.5 --with readlint==0.6.0 --with pytest==9.1.1 \
+            pytest test_flow.py -q

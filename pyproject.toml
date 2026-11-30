@@ -44,10 +44,10 @@ extend-select = ["I", "B", "A"]
 [tool.pyright]
 pythonVersion = "3.11"
 typeCheckingMode = "standard"
-include = ["src", "tests", "scripts", "contracts"]
+include = ["src", "tests", "scripts", "contracts", "examples/deployment-traffic-switch", "examples/cache-refresh-choice"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "examples/deployment-traffic-switch", "examples/cache-refresh-choice"]
 
 [tool.hatch.build.targets.wheel]
 core-metadata-version = "2.4"
