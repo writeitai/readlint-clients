@@ -1433,10 +1433,15 @@
             "format": "uuid",
             "title": "Order Id",
             "type": "string"
+          },
+          "paid_order_confirmed": {
+            "title": "Paid Order Confirmed",
+            "type": "boolean"
           }
         },
         "required": [
-          "order_id"
+          "order_id",
+          "paid_order_confirmed"
         ],
         "title": "StartNowInstruction",
         "type": "object"

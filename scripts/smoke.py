@@ -315,7 +315,13 @@ def main():
                     "billing_cancel",
                 ),
                 (
-                    ("billing", "start-now", "--idempotency-key", EVALUATION_ID),
+                    (
+                        "billing",
+                        "start-now",
+                        "--agree-to-pay",
+                        "--idempotency-key",
+                        EVALUATION_ID,
+                    ),
                     "billing_start-now",
                 ),
             ]:
@@ -344,7 +350,9 @@ def main():
                 )
                 assert (
                     client.start_paid_plan_now(
-                        EVALUATION_ID, idempotency_key=EVALUATION_ID
+                        EVALUATION_ID,
+                        paid_order_confirmed=True,
+                        idempotency_key=EVALUATION_ID,
                     )
                     == billing_fixtures["billing_start-now"]
                 )

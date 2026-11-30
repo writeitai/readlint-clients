@@ -188,9 +188,10 @@ export class Readlint {
     return this.#request("POST", "/v1/billing/cancel", false, "{}", {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
   }
 
-  /** End the running trial and charge the order's first fee today. orderId is the status's current_order_id. Never automatically retried; after a lost response reuse the same key and order ID. */
-  startPaidPlanNow(orderId: string, options: {idempotencyKey: string}): Promise<PlanStartedNow> {
-    return this.#request("POST", "/v1/billing/start-now", false, JSON.stringify({order_id: uuid(orderId)}), {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
+  /** End the running trial and charge the order's first fee today. orderId is the status's current_order_id; paidOrderConfirmed must be explicitly true. Never automatically retried; after a lost response reuse the same key and input. */
+  startPaidPlanNow(orderId: string, options: {paidOrderConfirmed: true; idempotencyKey: string}): Promise<PlanStartedNow> {
+    if (options?.paidOrderConfirmed !== true) throw new TypeError("paidOrderConfirmed must be explicitly true.");
+    return this.#request("POST", "/v1/billing/start-now", false, JSON.stringify({order_id: uuid(orderId), paid_order_confirmed: true}), {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
   }
 
   createBillingPortal(): Promise<PortalLink> {

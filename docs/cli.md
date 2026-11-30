@@ -22,8 +22,9 @@ npx readlint.com agent-permissions get --json
 The response has `agents_can_start_trials`, `agents_can_confirm_paid_orders`
 and `agents_can_cancel_plans` booleans. Reads may be retried. Only the owner
 can change policy at https://readlint.com/app/settings#agent-permissions.
-Keys can read billing, request quotes, start a scheduled plan now, cancel plans and get Stripe links when billing is available.
-Only a human starts a trial, from the plan link a quote returns. Key paid orders are still being prepared.
+Keys can read billing, request quotes, cancel plans and get Stripe links when billing is available.
+Only a human starts a trial, from the plan link a quote returns. Key paid orders and
+starting a plan now with a key are still being prepared.
 Ordinary checks continue to use credits and incur usage charges under the
 account's plan. MCP remains limited to evaluations.
 
@@ -34,7 +35,7 @@ npx readlint.com billing status --json
 npx readlint.com billing quote --plan pro --json
 npx readlint.com billing portal --json
 npx readlint.com billing cancel --idempotency-key "$CANCEL_UUID" --json
-npx readlint.com billing start-now --idempotency-key "$START_UUID" --json
+npx readlint.com billing start-now --agree-to-pay --idempotency-key "$START_UUID" --json
 npx readlint.com billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --start-now --idempotency-key "$ORDER_UUID" --json
 ```
 
@@ -53,15 +54,17 @@ shows `plan`, `current_order_id`, `first_charge_at` and
 `first_charge_total_cents`, and nothing is charged before that date. Cancel
 before then and nothing is charged; the trial keeps running until its end.
 When status has `can_start_now: true`, starting now ends the trial and charges
-the first fee today. It needs the owner's "Agents can confirm paid orders"
-setting; do it only when the user asks to start the paid plan now. Without a
+the first fee today. It needs explicit payment confirmation (`--agree-to-pay`)
+and the owner's "Agents can confirm paid orders" setting; do it only when the
+user asks to start the paid plan now. Like key orders, it returns
+`agent_orders_unavailable` while key paid orders are gated. Without a
 running trial and scheduled order it fails with `nothing_to_start`.
 
 `billing start-now` starts the status's `current_order_id`; pass `--order-id`
 to name it. `--plan` takes `starter` (default) or `pro`.
 
 Review the full quote and its dated legal links before confirming. Order/cancel/start-now
-require a UUID you retain. There is no `--yes` substitute for `--agree-to-pay`.
+require a UUID you retain. There is no `--yes` substitute for `--agree-to-pay` on order or start-now.
 Consumers must also pass `--start-now`: the paid plan starts as described in the quote, and
 withdrawal charges follow the quote’s disclosure and accepted Terms. The quote's
 `start_now_required` says when it is needed; billing status `business` is true

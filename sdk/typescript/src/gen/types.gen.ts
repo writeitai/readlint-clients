@@ -869,6 +869,10 @@ export type StartNowInstruction = {
      * Order Id
      */
     order_id: string;
+    /**
+     * Paid Order Confirmed
+     */
+    paid_order_confirmed: boolean;
 };
 
 /**

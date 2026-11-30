@@ -103,6 +103,12 @@ def parser() -> argparse.ArgumentParser:
                 "--order-id",
                 help="Order to start; default the current_order_id in billing status",
             )
+            action.add_argument(
+                "--agree-to-pay",
+                action="store_true",
+                required=True,
+                help="Explicitly end the trial and pay the order's first fee today",
+            )
         if name in {"order", "cancel", "start-now"}:
             action.add_argument(
                 "--idempotency-key",
@@ -216,7 +222,9 @@ def main() -> int:
                                         "No current order to start. Read billing status.",
                                     )
                                 result = client.start_paid_plan_now(
-                                    order_id, idempotency_key=submission_key
+                                    order_id,
+                                    paid_order_confirmed=args.agree_to_pay,
+                                    idempotency_key=submission_key,
                                 )
                             else:
                                 result = client.confirm_billing_order(

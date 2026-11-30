@@ -14,11 +14,14 @@ test("financial writes are explicit and never automatically retried", async () =
       if (failure === "timeout") throw new Error("PRIVATE_SECRET");
       return new Response(JSON.stringify({detail: denial}), {status: failure});
     }});
-    await assert.rejects(kind === "order" ? client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: id}) : kind === "cancel" ? client.cancelBillingPlan({idempotencyKey: id}) : client.startPaidPlanNow(id, {idempotencyKey: id}), ReadlintError);
+    await assert.rejects(kind === "order" ? client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: id}) : kind === "cancel" ? client.cancelBillingPlan({idempotencyKey: id}) : client.startPaidPlanNow(id, {paidOrderConfirmed: true, idempotencyKey: id}), ReadlintError);
     assert.equal(calls, 1);
   }
   const client = new Readlint({apiKey: "key", fetch: async () => assert.fail("No unconfirmed request")});
-  for (const value of [false, "true", 1, undefined]) assert.throws(() => client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: value, idempotencyKey: id}), TypeError);
+  for (const value of [false, "true", 1, undefined]) {
+    assert.throws(() => client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: value, idempotencyKey: id}), TypeError);
+    assert.throws(() => client.startPaidPlanNow(id, {paidOrderConfirmed: value, idempotencyKey: id}), TypeError);
+  }
 });
 
 test("permission details accept only exact known fields and same-origin settings", async () => {
@@ -120,16 +123,16 @@ test("CLI start-now reads the current order and validates flags", async () => {
   };
   console.log = value => output.push(value); console.error = value => diagnostics.push(value);
   try {
-    const start = ["billing", "start-now", "--json", "--api-key", "key", "--idempotency-key", id];
+    const start = ["billing", "start-now", "--json", "--api-key", "key", "--agree-to-pay", "--idempotency-key", id];
     assert.equal(await main(start), 0);
-    assert.deepEqual(requests.splice(0), [["GET", "/v1/billing/status", null], ["POST", "/v1/billing/start-now", {order_id: id}]]);
+    assert.deepEqual(requests.splice(0), [["GET", "/v1/billing/status", null], ["POST", "/v1/billing/start-now", {order_id: id, paid_order_confirmed: true}]]);
     assert.equal(await main([...start, "--order-id", id]), 0);
-    assert.deepEqual(requests.splice(0), [["POST", "/v1/billing/start-now", {order_id: id}]]);
+    assert.deepEqual(requests.splice(0), [["POST", "/v1/billing/start-now", {order_id: id, paid_order_confirmed: true}]]);
     current = null;
     assert.equal(await main(start), 1);
     assert.equal(JSON.parse(diagnostics.at(-1)).error.code, "nothing_to_start");
     assert.deepEqual(requests.splice(0).map(request => request[0]), ["GET"]);
-    for (const args of [["billing", "start-now", "--json", "--api-key", "key"], ["billing", "quote", "--json", "--api-key", "key", "--plan", "free"], ["billing", "quote", "--json", "--api-key", "key", "--order-id", id], ["billing", "cancel", "--json", "--api-key", "key", "--idempotency-key", id, "--plan", "pro"]]) {
+    for (const args of [["billing", "start-now", "--json", "--api-key", "key", "--agree-to-pay"], ["billing", "start-now", "--json", "--api-key", "key", "--idempotency-key", id], ["billing", "start-now", "--json", "--api-key", "key", "--idempotency-key", id, "--yes"], ["billing", "quote", "--json", "--api-key", "key", "--plan", "free"], ["billing", "quote", "--json", "--api-key", "key", "--order-id", id], ["billing", "cancel", "--json", "--api-key", "key", "--idempotency-key", id, "--plan", "pro"]]) {
       assert.equal(await main(args), 1);
       assert.equal(JSON.parse(diagnostics.at(-1)).error.code, "invalid_input");
     }

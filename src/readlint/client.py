@@ -406,20 +406,23 @@ class Readlint:
         )
 
     def start_paid_plan_now(
-        self, order_id: str, *, idempotency_key: str
+        self, order_id: str, *, paid_order_confirmed: bool, idempotency_key: str
     ) -> BillingStartedNow:
         """End the running trial and charge the order's first fee today.
 
-        order_id is the status's current_order_id. Never automatically retried;
-        after a lost response reuse the same key and order ID.
+        order_id is the status's current_order_id; paid_order_confirmed must be
+        explicitly True. Never automatically retried; after a lost response
+        reuse the same key and input.
         """
+        if paid_order_confirmed is not True:
+            raise ValueError("paid_order_confirmed must be explicitly True.")
         return cast(
             BillingStartedNow,
             self._request(
                 "POST",
                 "/v1/billing/start-now",
                 headers={"Idempotency-Key": str(UUID(idempotency_key))},
-                json={"order_id": str(UUID(order_id))},
+                json={"order_id": str(UUID(order_id)), "paid_order_confirmed": True},
             ),
         )
 

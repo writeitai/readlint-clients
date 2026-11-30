@@ -178,7 +178,9 @@ def test_python_requests(transport):
             client.cancel_billing_plan(idempotency_key=ID) == FIXTURES["billing_cancel"]
         )
         assert (
-            client.start_paid_plan_now(ID, idempotency_key=ID)
+            client.start_paid_plan_now(
+                ID, paid_order_confirmed=True, idempotency_key=ID
+            )
             == FIXTURES["billing_start-now"]
         )
         assert client.create_billing_portal() == FIXTURES["billing_portal"]
@@ -215,7 +217,15 @@ def test_cli_requests(transport, monkeypatch, capsys):
         ),
         (["billing", "cancel", "--idempotency-key", ID], FIXTURES["billing_cancel"]),
         (
-            ["billing", "start-now", "--order-id", ID, "--idempotency-key", ID],
+            [
+                "billing",
+                "start-now",
+                "--order-id",
+                ID,
+                "--agree-to-pay",
+                "--idempotency-key",
+                ID,
+            ],
             FIXTURES["billing_start-now"],
         ),
         (["billing", "portal"], FIXTURES["billing_portal"]),

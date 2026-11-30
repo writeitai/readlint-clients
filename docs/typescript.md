@@ -16,8 +16,9 @@ const policy = await client.getAgentPermissions();
 The response has `agents_can_start_trials`, `agents_can_confirm_paid_orders`
 and `agents_can_cancel_plans` booleans. Reads may be retried. Only the owner
 can change policy at https://readlint.com/app/settings#agent-permissions.
-Keys can read billing, request quotes, start a scheduled plan now, cancel plans and get Stripe links when billing is available.
-Only a human starts a trial, from the plan link a quote returns. Key paid orders are still being prepared.
+Keys can read billing, request quotes, cancel plans and get Stripe links when billing is available.
+Only a human starts a trial, from the plan link a quote returns. Key paid orders and
+starting a plan now with a key are still being prepared.
 Ordinary checks continue to use credits and incur usage charges under the
 account's plan. MCP remains limited to evaluations.
 
@@ -38,12 +39,14 @@ shows `plan`, `current_order_id`, `first_charge_at` and
 `first_charge_total_cents`, and nothing is charged before that date. Cancel
 before then and nothing is charged; the trial keeps running until its end.
 When status has `can_start_now: true`, starting now ends the trial and charges
-the first fee today. It needs the owner's "Agents can confirm paid orders"
-setting; do it only when the user asks to start the paid plan now. Without a
+the first fee today. It needs explicit payment confirmation (`paidOrderConfirmed: true`)
+and the owner's "Agents can confirm paid orders" setting; do it only when the
+user asks to start the paid plan now. Like key orders, it returns
+`agent_orders_unavailable` while key paid orders are gated. Without a
 running trial and scheduled order it fails with `nothing_to_start`.
 
 `getBillingStatus()`, `createBillingQuote({plan: "starter"})` (or `"pro"`) and
-`createBillingPortal()` are typed. `startPaidPlanNow(orderId, {idempotencyKey})`
+`createBillingPortal()` are typed. `startPaidPlanNow(orderId, {paidOrderConfirmed: true, idempotencyKey})`
 starts the status's `current_order_id` now.
 `confirmBillingOrder(quoteId, {termsVersion, paidOrderConfirmed: true,
 idempotencyKey, startNow})` requires explicit consent. Consumers must pass

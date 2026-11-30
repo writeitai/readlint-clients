@@ -17,8 +17,9 @@ with Readlint() as client:
 The response has `agents_can_start_trials`, `agents_can_confirm_paid_orders`
 and `agents_can_cancel_plans` booleans. Reads may be retried. Only the owner
 can change policy at https://readlint.com/app/settings#agent-permissions.
-Keys can read billing, request quotes, start a scheduled plan now, cancel plans and get Stripe links when billing is available.
-Only a human starts a trial, from the plan link a quote returns. Key paid orders are still being prepared.
+Keys can read billing, request quotes, cancel plans and get Stripe links when billing is available.
+Only a human starts a trial, from the plan link a quote returns. Key paid orders and
+starting a plan now with a key are still being prepared.
 Ordinary checks continue to use credits and incur usage charges under the
 account's plan. MCP remains limited to evaluations.
 
@@ -39,13 +40,15 @@ shows `plan`, `current_order_id`, `first_charge_at` and
 `first_charge_total_cents`, and nothing is charged before that date. Cancel
 before then and nothing is charged; the trial keeps running until its end.
 When status has `can_start_now: true`, starting now ends the trial and charges
-the first fee today. It needs the owner's "Agents can confirm paid orders"
-setting; do it only when the user asks to start the paid plan now. Without a
+the first fee today. It needs explicit payment confirmation (`paid_order_confirmed=True`)
+and the owner's "Agents can confirm paid orders" setting; do it only when the
+user asks to start the paid plan now. Like key orders, it returns
+`agent_orders_unavailable` while key paid orders are gated. Without a
 running trial and scheduled order it fails with `nothing_to_start`.
 
 `get_billing_status()`, `create_billing_quote(plan="starter")` (or `"pro"`) and
 `create_billing_portal()` return typed dictionaries.
-`start_paid_plan_now(order_id, idempotency_key=...)` starts the status's
+`start_paid_plan_now(order_id, paid_order_confirmed=True, idempotency_key=...)` starts the status's
 `current_order_id` now. `confirm_billing_order(quote_id, terms_version=...,
 paid_order_confirmed=True, idempotency_key=..., start_now=False)` requires explicit consent.
 Consumers must pass `start_now=True`: the paid plan starts as described in the quote, and withdrawal charges follow the quote disclosure and accepted Terms. The quote's `start_now_required`

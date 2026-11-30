@@ -53,7 +53,9 @@ def test_financial_writes_are_not_automatically_retried(kind, failure):
         elif kind == "cancel":
             client.cancel_billing_plan(idempotency_key=ID)
         else:
-            client.start_paid_plan_now(ID, idempotency_key=ID)
+            client.start_paid_plan_now(
+                ID, paid_order_confirmed=True, idempotency_key=ID
+            )
     assert len(calls) == 1
     assert calls[0].headers["Idempotency-Key"] == ID
 
@@ -356,6 +358,7 @@ def test_cli_start_now_reads_the_current_order(current_order_id, monkeypatch, ca
             "--json",
             "--api-key",
             "key",
+            "--agree-to-pay",
             "--idempotency-key",
             ID,
         ],
@@ -367,7 +370,7 @@ def test_cli_start_now_reads_the_current_order(current_order_id, monkeypatch, ca
         assert requests[-1] == (
             "POST",
             "https://api.readlint.com/v1/billing/start-now",
-            {"order_id": ID},
+            {"order_id": ID, "paid_order_confirmed": True},
         )
     else:
         assert cli.main() == 1
@@ -376,18 +379,35 @@ def test_cli_start_now_reads_the_current_order(current_order_id, monkeypatch, ca
         assert [method for method, *_ in requests] == ["GET"]
 
 
-def test_start_now_requires_the_key_and_explains_nothing_to_start(monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "extra",
+    [["--agree-to-pay"], ["--idempotency-key", ID], ["--idempotency-key", ID, "--yes"]],
+)
+def test_cli_start_now_requires_key_and_explicit_payment(extra, monkeypatch, capsys):
     monkeypatch.setattr(
         sys,
         "argv",
-        ["readlint", "billing", "start-now", "--json", "--api-key", "key"],
+        ["readlint", "billing", "start-now", "--json", "--api-key", "key", *extra],
     )
     monkeypatch.setattr(
         httpx.Client, "request", lambda *a, **k: pytest.fail("no request")
     )
     assert cli.main() == 1
-    assert "invalid_input" in capsys.readouterr().err
-    monkeypatch.undo()
+    assert json.loads(capsys.readouterr().err)["error"]["code"] == "invalid_input"
+
+
+@pytest.mark.parametrize("value", [False, "true", 1, None])
+def test_start_now_sdk_requires_literal_true(value):
+    with (
+        Readlint(
+            "key", transport=httpx.MockTransport(lambda _: pytest.fail("no request"))
+        ) as client,
+        pytest.raises(ValueError),
+    ):
+        client.start_paid_plan_now(ID, paid_order_confirmed=value, idempotency_key=ID)
+
+
+def test_start_now_explains_nothing_to_start():
     with (
         Readlint(
             "key",
@@ -399,5 +419,5 @@ def test_start_now_requires_the_key_and_explains_nothing_to_start(monkeypatch, c
         ) as client,
         pytest.raises(ReadlintError) as error,
     ):
-        client.start_paid_plan_now(ID, idempotency_key=ID)
+        client.start_paid_plan_now(ID, paid_order_confirmed=True, idempotency_key=ID)
     assert error.value.code == "nothing_to_start" and error.value.status == 409

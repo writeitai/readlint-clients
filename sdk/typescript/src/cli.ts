@@ -22,7 +22,7 @@ Commands:
   billing order             --quote-id UUID --terms-version VERSION --agree-to-pay --idempotency-key UUID [--start-now]
                             Consumers must pass --start-now: the paid start and withdrawal charges follow the quote disclosure and accepted Terms
   billing cancel            --idempotency-key UUID (retain for recovery)
-  billing start-now         --idempotency-key UUID [--order-id UUID] End the trial and charge the first fee today
+  billing start-now         --agree-to-pay --idempotency-key UUID [--order-id UUID] End the trial and pay the first fee today
                             (default order: current_order_id from billing status)
   login, logout             Approve device login or remove local credentials
   mcp                       Serve four MCP tools over stdio
@@ -59,7 +59,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     if (command === "agent-permissions" && argument !== "get") throw new TypeError();
     if (command === "billing" && !["status", "quote", "portal", "order", "cancel", "start-now"].includes(argument)) throw new TypeError();
     for (const flag of ["title", "description", "idempotency-key", "limit", "offset", "quote-id", "terms-version", "agree-to-pay", "start-now", "plan", "order-id"] as const) {
-      if (values[flag] !== undefined && !(["check", "evaluate"].includes(command) ? ["title", "description", "idempotency-key"] : command === "list" ? ["limit", "offset"] : command === "billing" && argument === "order" ? ["idempotency-key", "quote-id", "terms-version", "agree-to-pay", "start-now"] : command === "billing" && argument === "cancel" ? ["idempotency-key"] : command === "billing" && argument === "quote" ? ["plan"] : command === "billing" && argument === "start-now" ? ["idempotency-key", "order-id"] : []).includes(flag)) throw new TypeError();
+      if (values[flag] !== undefined && !(["check", "evaluate"].includes(command) ? ["title", "description", "idempotency-key"] : command === "list" ? ["limit", "offset"] : command === "billing" && argument === "order" ? ["idempotency-key", "quote-id", "terms-version", "agree-to-pay", "start-now"] : command === "billing" && argument === "cancel" ? ["idempotency-key"] : command === "billing" && argument === "quote" ? ["plan"] : command === "billing" && argument === "start-now" ? ["idempotency-key", "order-id", "agree-to-pay"] : []).includes(flag)) throw new TypeError();
     }
     const timeoutMs = values.timeout === undefined ? 120_000 : Math.ceil(Number(values.timeout) * 1000);
     const options: ReadlintOptions = {apiKey: values["api-key"], baseUrl: values["base-url"], timeoutMs};
@@ -95,6 +95,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
           else {
             if (!values["idempotency-key"] || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(values["idempotency-key"])) throw new TypeError();
             if (argument === "order" && (!values["quote-id"] || !values["terms-version"] || values["agree-to-pay"] !== true)) throw new TypeError();
+            if (argument === "start-now" && values["agree-to-pay"] !== true) throw new TypeError();
             submissionKey = values["idempotency-key"].toLowerCase();
             activeSubmissionKey = submissionKey;
             console.error(`Idempotency key: ${submissionKey}`);
@@ -102,7 +103,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
             else if (argument === "start-now") {
               const orderId = values["order-id"] ?? (await client.getBillingStatus()).current_order_id;
               if (!orderId) throw new ReadlintError("nothing_to_start", "No current order to start. Read billing status.");
-              result = await client.startPaidPlanNow(orderId, {idempotencyKey: submissionKey});
+              result = await client.startPaidPlanNow(orderId, {paidOrderConfirmed: true, idempotencyKey: submissionKey});
             }
             else result = await client.confirmBillingOrder(values["quote-id"]!, {termsVersion: values["terms-version"]!, paidOrderConfirmed: true, idempotencyKey: submissionKey, startNow: values["start-now"] === true});
           }

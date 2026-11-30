@@ -109,9 +109,10 @@ status shows `plan`, `current_order_id`, `first_charge_at` and
 `first_charge_total_cents`, and nothing is charged before that date. Cancelling
 before then costs nothing and the trial keeps running until its end. When
 status has `can_start_now: true` and the user asks to start the paid plan now,
-run `npx readlint.com billing start-now --idempotency-key UUID --json`; it ends
-the trial and charges the first fee today. It needs the owner's "Agents can
-confirm paid orders" setting.
+run `npx readlint.com billing start-now --agree-to-pay --idempotency-key UUID --json`;
+it ends the trial and charges the first fee today. Never pass `--agree-to-pay`
+without that request. It needs the owner's "Agents can confirm paid orders"
+setting and, like key orders, is gated pending email/legal checks.
 
 An order command requires `--quote-id`, `--terms-version`, `--agree-to-pay` and an explicit
 `--idempotency-key` UUID. When the quote has `start_now_required: true` (a
