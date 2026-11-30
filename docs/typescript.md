@@ -41,7 +41,7 @@ configured API origin. Other server text stays sanitized.
 
 Consumer orders require an explicit start request. If an older client shows
 `validation_error` for an order, read a fresh billing quote and its
-`start_now_action`. Upgrade both the CLI and SDK to 0.7.0 or later, review
+`start_now_action`. Upgrade both the CLI and SDK to 0.8.0 or later, review
 `disclosure_text`, then explicitly use `--start-now`, `start_now=True` in Python,
 or `startNow: true` in TypeScript. Billing in the web app is also available.
 Never infer consent or automatically retry an order with a changed body.
