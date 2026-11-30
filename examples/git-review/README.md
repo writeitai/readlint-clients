@@ -1,10 +1,10 @@
 # Review one changed article with readlint.com
 
-Private preparation: this example has local fixture tests only. Its hosted run and final text check are pending. Keep this branch local until those checks complete.
+readlint.com reviews an article for places a reader may struggle. This recipe saves one changed article from Git as a private copy, called a snapshot. You inspect that copy before sending it.
 
-You have edited an article in Git and want a writing review before committing it. This recipe saves one version of that article, shows its source and sends it to readlint.com only when you type `SEND`. The saved copy and retry key stay outside your repository.
+Saving a snapshot keeps later edits out of the review and lets you recover the same submission after a lost response. Choose the Git version first to avoid reviewing the wrong edits. The recipe sends the whole article because the checks need the surrounding paragraphs.
 
-Use Bash on macOS or Linux with Git 2.38 or newer, Python 3.11 or newer and uv. The send step runs the released Python CLI, readlint 0.6.0. Sign in with `uvx --from readlint==0.6.0 readlint login`, or set `READLINT_API_KEY` through your secret manager. Your account needs normal evaluation access and credits. Preparation makes no network requests; the send step may download the CLI before contacting the API.
+Use Bash on macOS or Linux with Git 2.38 or newer, Python 3.11 or newer and uv, the Python tool runner used below. The send step runs the released Python CLI, readlint 0.6.0. The `login` command connects this CLI to your readlint.com account: `uvx --from readlint==0.6.0 readlint login`. Alternatively, set `READLINT_API_KEY` to an account API key through your secret manager. Your account needs normal evaluation access and credits. Preparation makes no network requests; the send step may download the CLI before contacting the API.
 
 ## Pick the version you mean
 
@@ -34,7 +34,7 @@ Use `staged` instead of `unstaged` to capture the index version. The command pri
 
 Open `input.md` (or `input.mdx`) in that directory with your editor to read the saved source. Check `selection.json` for the selected mode, path, API origin and byte hash. The Python CLI reads UTF-8 and converts CRLF or CR line endings to LF before sending. No MDX is executed. Read the [MDX source behavior](https://readlint.com/docs/concepts#article-and-prose-blocks) before relying on coverage of computed content.
 
-`key.txt` holds the saved idempotency key. The directory is created with mode `0700`, and its files with mode `0600`. Keep the source, metadata, key and reports together. They may contain private writing; do not add them to Git or paste them into public issue reports.
+`key.txt` holds an idempotency key: a unique value that identifies this submission when you retry it. The directory is created with mode `0700`, and its files with mode `0600`. Keep the source, metadata, key and reports together. They may contain private writing; do not add them to Git or paste them into public issue reports.
 
 ## Send deliberately
 
@@ -44,7 +44,7 @@ Read the snapshot first. Then run this command and type `SEND` at its prompt. An
 bash "$recipe/send.sh" "$review_dir"
 ```
 
-The script verifies the saved source hash, private permissions and original API origin before prompting. It invokes the CLI once using the saved key. The CLI may make bounded retries with that same key. A successful response is saved as `submission.json`; a failed invocation preserves any earlier successful response. Errors stay on stderr. The scripts do not install hooks, run on file saves or schedule background work.
+The script verifies the saved source hash, private permissions and original API origin before prompting. It invokes the CLI once using the saved key. The CLI can retry temporary failures with that same key. A successful response is saved as `submission.json`; a failed invocation preserves any earlier successful response. Errors stay on stderr. The scripts do not install hooks, run on file saves or schedule background work.
 
 ## Read the report and recover
 
@@ -59,9 +59,11 @@ Check `status` in `submission.json`. If it is `running`, read the saved evaluati
 )
 ```
 
-Repeat GET deliberately while the status is `running`. A `complete` result contains the report; inspect article findings, prose findings and unsure answers as described in [Checks and findings](https://readlint.com/docs/concepts). Findings are suggestions, and model probability is not a measured reader outcome. Choose edits yourself.
+Repeat the `readlint get` command while the status is `running`. A `complete` result contains the report. A finding flags a possible writing problem; an unsure answer means the model did not reach a firm verdict.
 
-After a timeout or lost response, keep the same account, API origin, key and unmodified snapshot. Re-run `send.sh` on the same review directory to recover that submission; do not run preparation again merely to retry. The script asks for `SEND` again. Follow [Limits and recovery](https://readlint.com/docs/limits) for uncertain outcomes, transient failures, idempotency retention and expired reports. An authentication or credit error does not authorize another account, free allowance or paid purchase.
+Read each note alongside its source passage, then choose edits yourself. The score is the model’s estimate of a writing problem, not a measurement of real readers. [Checks and findings](https://readlint.com/docs/concepts) explains each report field.
+
+After a timeout or lost response, keep the same account, API origin, key and unmodified snapshot. Re-run `send.sh` on the same review directory to recover that submission; do not run preparation again merely to retry. The script asks for `SEND` again. Follow [Limits and recovery](https://readlint.com/docs/limits) for uncertain outcomes, transient failures, idempotency retention and expired reports. If sign-in or credits fail, stop and resolve account access before retrying.
 
 For a revised article, run preparation again to make a new snapshot and key. A later worktree edit does not change a snapshot already saved. Retain or remove your local copies according to your own data policy; server-side report expiry does not remove local files.
 

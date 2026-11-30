@@ -1,7 +1,7 @@
-# Queueboard keeps a task list for a software release
+# Track a release checklist with Queueboard
 
-Queueboard is a fictional task tracker for developers preparing a release. It lists the work left to do and the person responsible for each task. Use it when a release checklist spans more than one team.
+When two teams prepare the same software release, tasks can get lost in separate chat threads. A developer may finish a task without telling the team waiting for it. Queueboard is a fictional task tracker that puts the remaining tasks and their owners in one release list.
 
-Create a release list before adding tasks. A release list groups the work for one version, so developers can see which tasks must finish before that version ships.
+A release list groups the work for one version. Keeping the tasks together lets both teams check what still needs to finish without searching through chat. Create a release list before adding tasks.
 
-Add a task with a short description of the expected result. Assign the task to the person who can finish it. When the task is complete, mark it done so the rest of the team can see what remains.
+Give each task a short description of the expected result and assign it to the person who can finish it. When that person marks the task done, both teams can see the updated list. Check the remaining tasks before deciding that the release is ready.
