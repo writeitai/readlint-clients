@@ -1,9 +1,14 @@
 # Make a local revision checklist
 
-This readlint.com example reads one saved report with the TypeScript SDK and
-writes a Markdown checklist. Each prose task links to the report's quoted
-passage. It keeps model findings, unsure answers and phrase-list matches
-separate. You decide which suggestions to use.
+readlint.com checks articles and docs for passages that may confuse a software
+developer new to your product. A long report can leave you switching between
+its notes and your draft. This example turns one saved report into a private
+Markdown checklist so you can keep edit decisions beside each quoted passage.
+
+It reads the report with the TypeScript SDK. Findings are problems suggested
+by the model; unsure answers need closer inspection. Phrase matches come from
+a fixed word list. The checklist keeps these categories separate, and you
+decide which suggestions to use.
 
 The maintained walkthrough is
 [Make a revision checklist](https://readlint.com/docs/revision-checklist?utm_source=documentation-and-llm-visibility&utm_medium=other&utm_content=2026-11-30-revision-checklist-example).
@@ -26,7 +31,8 @@ expiry for repeatable tests. Tests never contact the hosted API.
 
 ## Read one report
 
-Supply an API key through `READLINT_API_KEY` from your secret manager. The SDK
+Create an [API key](https://readlint.com/docs/api-keys) for your readlint.com
+account. Supply it through `READLINT_API_KEY` from your secret manager. The SDK
 does not read the CLI's saved login. Keep the key in this server-side process,
 outside browser bundles, terminal history and source control.
 
@@ -60,8 +66,8 @@ also produces no file.
 
 ## Review the checklist
 
-Article findings come first. Prose follows, grouped by section label and the
-original block index. Each heading change starts a new group; a repeated
+The article title and description come first, followed by article findings.
+Prose follows document order, labelled by section and original block index. Each heading change starts a new group; a repeated
 heading name can appear more than once. Indices can have gaps because code
 and figures are not prose. These are report
 indices, not source line numbers. Quotes preserve the report's prose text,
