@@ -6,7 +6,7 @@ passage. It keeps model findings, unsure answers and phrase-list matches
 separate. You decide which suggestions to use.
 
 The maintained walkthrough is
-[Make a revision checklist](https://readlint.com/docs/revision-checklist).
+[Make a revision checklist](https://readlint.com/docs/revision-checklist?utm_source=documentation-and-llm-visibility&utm_medium=other&utm_content=2026-11-30-revision-checklist-example).
 
 ## Build and test
 
@@ -76,7 +76,8 @@ are not measured reader outcomes. Inspect omitted computed JSX in the
 rendered page yourself.
 
 Review phrase matches separately. Each includes a surrounding text excerpt,
-which the report may shorten and collapse into one line. A null block index means title or description. Other
-indices can refer to headings or content outside the reported prose. An empty findings list does not prove
-the article is ready to publish. Record your reasoning next to each task and
+which the report may shorten and collapse into one line. A null block index
+means title or description. Other indices can refer to headings or content
+outside the reported prose. An empty findings list does not prove the article
+is ready to publish. Record your reasoning next to each task and
 choose a new output filename for a later report so your notes survive.
