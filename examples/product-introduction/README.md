@@ -8,7 +8,7 @@ An introduction that starts with feature names can leave a reader guessing what 
 
 ## Prepare
 
-Use Python 3.11 or newer, the [uv Python package runner](https://docs.astral.sh/uv/getting-started/installation/) and a macOS or Linux terminal. The [CLI guide](https://readlint.com/docs/cli?utm_source=search-and-content&utm_medium=other&utm_content=product-introduction-example) explains installation and sign-in. The commands below pin the released Python distribution to `readlint==0.6.0`.
+Use Python 3.11 or newer, the [uv Python package runner](https://docs.astral.sh/uv/getting-started/installation/) and a macOS or Linux terminal. The [CLI guide](https://readlint.com/docs/cli?utm_source=search-and-content&utm_medium=other&utm_content=product-introduction-example) explains installation and sign-in. The commands below run released CLI version `0.6.0`.
 
 Run the commands from this example directory. Use your own authorized account, through saved login or `READLINT_API_KEY` supplied by your secret manager. Each deliberate check uses ordinary metered evaluation access. Reading a saved evaluation does not start another evaluation. These commands do not activate a plan or change billing.
 
@@ -94,7 +94,7 @@ Apply the same GET and recovery procedure using the revision's ID, key and `revi
 
 For each complete response, inspect `report.article_checks`. The four opening checks are `says_what_product_is`, `opening_names_problem`, `says_why_it_matters` and `has_hook`. They ask about the first three prose blocks; `says_what_product_is` also considers the title and description. Paragraphs and lists count as prose blocks; headings, code and figures do not. The separate `explains_why_this_approach` check uses the whole article.
 
-Record each check's verdict and `problem_probability` (the model's estimate for that writing question) for both drafts. Keep the passage that supports your interpretation. Retain clear, unsure, remaining and new findings rather than selecting only improvements. Also review `report.prose_blocks` for passage notes, `banned_phrases` for phrase matches and `omitted_computed_jsx` for skipped MDX content. A clearer opening can still have problems later in the article.
+Record each check's verdict and `problem_probability` (the model's estimate for that writing question) for both drafts. Keep the passage that supports your interpretation. Retain clear, unsure, remaining and new findings rather than selecting only improvements. Also review `report.prose_blocks` for passage notes, `banned_phrases` for phrase matches and `omitted_computed_jsx` for skipped computed text in MDX (Markdown with JSX). The [report field reference](https://readlint.com/docs/concepts?utm_source=search-and-content&utm_medium=other&utm_content=product-introduction-example) explains those lists. A clearer opening can still have problems later in the article.
 
 Keep the source hashes, CLI version, evaluation IDs, model, `input_tokens` and expiry from each report in your private editorial record. Model probabilities are not measured reader outcomes or a quality score. The reader profile is a software developer new to the product; the description does not configure another audience.
 
