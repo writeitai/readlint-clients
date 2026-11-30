@@ -102,6 +102,7 @@ def test_classification(repository, change, expected):
             "traffic-docs",
             "refresh",
             "refresh-docs",
+            "example",
         }
         else "true"
     )
