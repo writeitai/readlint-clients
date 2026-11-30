@@ -12,6 +12,10 @@ from pathlib import Path
 
 from readlint.client import Readlint, ReadlintError
 
+# Logins saved while the API was served from the website host stay valid on
+# the API host; both are the same readlint.com service.
+MOVED = {"https://api.readlint.com": "https://readlint.com"}
+
 
 def credentials_path() -> Path:
     if sys.platform == "darwin":
@@ -60,7 +64,7 @@ def load_credentials(api: str) -> str:
                 raise ValueError("unsafe permissions")
             data = json.load(stream)
         if (
-            data["api"] != api
+            data["api"] not in (api, MOVED.get(api, api))
             or data["expires_at"] <= time.time()
             or not isinstance(data["access_token"], str)
         ):

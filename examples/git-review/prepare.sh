@@ -66,7 +66,7 @@ except UnicodeError:
     raise SystemExit('Choose a UTF-8 file.')
 metadata = dict(mode=sys.argv[3], path=sys.argv[4], input=source.name,
                 sha256=hashlib.sha256(raw).hexdigest(),
-                base_url=os.environ.get('READLINT_BASE_URL', 'https://readlint.com'))
+                base_url=os.environ.get('READLINT_BASE_URL', 'https://api.readlint.com'))
 (state / 'selection.json').write_text(json.dumps(metadata, indent=2) + '\n')
 (state / 'key.txt').write_text(str(uuid4()) + '\n')
 print(json.dumps(metadata, indent=2), file=sys.stderr)

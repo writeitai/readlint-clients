@@ -69,7 +69,7 @@ test("SDK transport reads only the selected ID and exclusive output preserves no
   }});
   try {
     await saveChecklist(client, fixture.id, output);
-    assert.deepEqual(requests, [[`https://readlint.com/v1/evaluations/${fixture.id}`, "GET"]]);
+    assert.deepEqual(requests, [[`https://api.readlint.com/v1/evaluations/${fixture.id}`, "GET"]]);
     assert.equal(await readFile(output, "utf8"), revisionChecklist(fixture));
     if (process.platform !== "win32") assert.equal((await stat(output)).mode & 0o777, 0o600);
     await writeFile(output, "editor notes");

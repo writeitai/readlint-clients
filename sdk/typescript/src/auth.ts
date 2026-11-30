@@ -13,6 +13,10 @@ export function credentialsPath(): string {
   return join(root, "readlint", "credentials.json");
 }
 
+// Logins saved while the API was served from the website host stay valid on
+// the API host; both are the same readlint.com service.
+const MOVED: Record<string, string> = {"https://api.readlint.com": "https://readlint.com"};
+
 export async function loadCredentials(api: string): Promise<string> {
   try {
     const file = await open(credentialsPath(), constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
@@ -20,7 +24,7 @@ export async function loadCredentials(api: string): Promise<string> {
       const info = await file.stat();
       if (!info.isFile() || (platform() !== "win32" && ((info.mode & 0o077) || info.uid !== process.getuid?.()))) throw new Error();
       const data = JSON.parse(await file.readFile("utf8"));
-      if (data.api !== api || !Number.isFinite(data.expires_at) || data.expires_at <= Date.now() / 1000 ||
+      if ((data.api !== api && data.api !== MOVED[api]) || !Number.isFinite(data.expires_at) || data.expires_at <= Date.now() / 1000 ||
           typeof data.access_token !== "string" || !data.access_token) throw new Error();
       return data.access_token;
     } finally { await file.close(); }

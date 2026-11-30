@@ -24,7 +24,8 @@ from readlint.types import (
     EvaluationPage,
 )
 
-DEFAULT_BASE_URL = "https://readlint.com"
+# The API host is DNS-only: requests go straight to readlint.com servers.
+DEFAULT_BASE_URL = "https://api.readlint.com"
 
 _RECOVERY = {
     "authentication_required": "Run `uvx readlint login` or set a valid READLINT_API_KEY.",

@@ -140,7 +140,7 @@ export class Readlint {
   readonly #fetch: typeof globalThis.fetch;
 
   constructor(options: ReadlintOptions = {}) {
-    this.baseUrl = origin(options.baseUrl || env("READLINT_BASE_URL") || "https://readlint.com");
+    this.baseUrl = origin(options.baseUrl || env("READLINT_BASE_URL") || "https://api.readlint.com");
     this.#apiKey = options.apiKey || env("READLINT_API_KEY");
     this.#timeoutMs = options.timeoutMs ?? 120_000;
     this.#maxRetries = options.maxRetries ?? 2;

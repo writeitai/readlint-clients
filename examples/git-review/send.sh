@@ -25,7 +25,7 @@ if source.is_symlink() or source.stat().st_uid != os.getuid() or stat.S_IMODE(so
     raise SystemExit('Keep the snapshot file private to your user.')
 if hashlib.sha256(source.read_bytes()).hexdigest() != selection['sha256']:
     raise SystemExit('Snapshot changed. Prepare a new review for revised source.')
-if os.environ.get('READLINT_BASE_URL', 'https://readlint.com') != selection['base_url']:
+if os.environ.get('READLINT_BASE_URL', 'https://api.readlint.com') != selection['base_url']:
     raise SystemExit('Restore the original READLINT_BASE_URL before retrying.')
 UUID((state / 'key.txt').read_text().strip())
 print(source)

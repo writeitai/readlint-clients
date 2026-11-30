@@ -77,7 +77,7 @@ readlint.com uses an expiring account API key. It has no refresh-token,
 filesystem, gateway, S3 or capture code. Account management, browser sessions
 and browser approval stay in the hosted web app; client methods expose all
 twelve public operations listed in `contracts/clients.json`. Backend changes need coordinated
-client updates. The response types follow the public `https://readlint.com/v1/openapi.json`
+client updates. The response types follow the public `https://api.readlint.com/v1/openapi.json`
 contract; backend implementation and production inventory stay private.
 
 
@@ -108,7 +108,7 @@ CRUD, an authentication failure and a real HTTP lost-answer retry with one
 stored effect. CI runs this on Node.js 22 and 24.
 
 `contracts/openapi.json` is the public client export. Its source is
-`https://readlint.com/v1/openapi.json`. `scripts/check_contract.py` fetches and
+`https://api.readlint.com/v1/openapi.json`. `scripts/check_contract.py` fetches and
 compares that current export on relevant PRs, every main/manual run and daily
 scheduled CI. Fetch errors and mismatches fail the job; there is no fallback to
 a cached schema. This public repository needs no private-repository token.
