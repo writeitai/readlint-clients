@@ -1,0 +1,31 @@
+import { Callout, Figure } from './components'
+
+export const copy = {
+  summary: 'A restored workspace includes the files from the selected snapshot.',
+  caption: 'The selected snapshot is copied into a new workspace.'
+}
+
+# Restore a workspace from a snapshot
+
+Snapshot Box is a fictional backup tool that saves a project's files before you edit them. A snapshot records the files at one point in time. If an edit removes a file you need, restore that snapshot into a new workspace to recover it while keeping the current files.
+
+<Callout>Save a snapshot of your project before editing its files.</Callout>
+
+<Figure src="/restore.svg" caption="The original workspace stays available during the restore." />
+
+## Restore into a new workspace
+
+Create a new workspace from the snapshot. Restoring in place would overwrite current files you may still need. Keeping the original workspace lets you compare the files before replacing anything.
+
+```sh
+snapshot-box restore --snapshot selected --into new-workspace
+```
+
+- Open the restored workspace.
+- Compare its files with the original workspace.
+
+<Callout>{copy.summary}</Callout>
+
+<Figure src="/restore.svg" caption={copy.caption} />
+
+Keep the original workspace until you have verified that the restored files contain what you need.

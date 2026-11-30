@@ -28,6 +28,12 @@ def repository(tmp_path):
     "change,expected",
     [
         ("docs", "false"),
+        ("prefect", "false"),
+        ("prefect-docs", "false"),
+        ("traffic", "true"),
+        ("traffic-docs", "false"),
+        ("refresh", "true"),
+        ("refresh-docs", "false"),
         ("code", "true"),
         ("example", "true"),
         ("typescript", "false"),
@@ -46,6 +52,12 @@ def test_classification(repository, change, expected):
     else:
         path = {
             "docs": "README.md",
+            "prefect": "examples/prefect-review/review.py",
+            "prefect-docs": "examples/prefect-review/README.md",
+            "traffic": "examples/deployment-traffic-switch/demo.py",
+            "traffic-docs": "examples/deployment-traffic-switch/README.md",
+            "refresh": "examples/cache-refresh-choice/refresh.py",
+            "refresh-docs": "examples/cache-refresh-choice/README.md",
             "code": "src/module.py",
             "example": "examples/export_saved_report/export_report.py",
             "typescript": "sdk/typescript/src/index.ts",
@@ -79,7 +91,23 @@ def test_classification(repository, change, expected):
         if change in {"typescript", "fixture", "workflow", "unknown", "rename"}
         else "false"
     )
-    assert flags["contract"] == ("false" if change == "docs" else "true")
+    assert flags["contract"] == (
+        "false"
+        if change
+        in {
+            "docs",
+            "prefect",
+            "prefect-docs",
+            "traffic",
+            "traffic-docs",
+            "refresh",
+            "refresh-docs",
+        }
+        else "true"
+    )
+    assert flags["prefect"] == (
+        "true" if change in {"prefect", "workflow", "unknown", "rename"} else "false"
+    )
 
 
 @pytest.mark.parametrize("event", ["push", "workflow_dispatch"])
@@ -92,7 +120,10 @@ def test_main_and_manual_always_run(repository, event):
         env={**os.environ, "GITHUB_EVENT_NAME": event, "GITHUB_OUTPUT": str(output)},
         check=True,
     )
-    assert output.read_text() == "python=true\ntypescript=true\ncontract=true\n"
+    assert (
+        output.read_text()
+        == "python=true\ntypescript=true\ncontract=true\nprefect=true\n"
+    )
 
 
 def test_failed_classifier_emits_no_skip(repository):
@@ -116,5 +147,10 @@ def test_failed_classifier_emits_no_skip(repository):
     workflow = SCRIPT.parent.parent / ".github" / "workflows" / "ci.yml"
     assert (
         "!cancelled() && needs.changes.outputs.python != 'false'"
+        in workflow.read_text()
+    )
+
+    assert (
+        "!cancelled() && needs.changes.outputs.prefect != 'false'"
         in workflow.read_text()
     )
