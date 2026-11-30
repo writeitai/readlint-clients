@@ -27,7 +27,7 @@ Commands:
 Options (before or after command):
   --json                    JSON stdout and JSON errors on stderr
   --api-key KEY              Prefer READLINT_API_KEY to shell history
-  --base-url URL             HTTPS API origin; default https://readlint.com
+  --base-url URL             HTTPS API origin; default https://api.readlint.com
   --timeout SECONDS          HTTP timeout; default 120
   --title TEXT --description TEXT --idempotency-key KEY  Submission options
   --help, -h; --version

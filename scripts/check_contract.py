@@ -65,7 +65,7 @@ def main():
     else:
         opener = build_opener(HTTPSHandler(), NoRedirect())
         with opener.open(
-            "https://readlint.com/v1/openapi.json", timeout=30
+            "https://api.readlint.com/v1/openapi.json", timeout=30
         ) as response:
             body = response.read(2_000_001)
         if len(body) > 2_000_000:

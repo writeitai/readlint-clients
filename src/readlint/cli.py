@@ -36,7 +36,7 @@ def parser() -> argparse.ArgumentParser:
     common.add_argument(
         "--base-url",
         default=argparse.SUPPRESS,
-        help="HTTPS API origin; default https://readlint.com",
+        help="HTTPS API origin; default https://api.readlint.com",
     )
     common.add_argument(
         "--timeout",

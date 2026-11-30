@@ -10,7 +10,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from readlint.client import Readlint, ReadlintError
+from readlint.client import WEBSITE, Readlint, ReadlintError
 
 
 def credentials_path() -> Path:
@@ -60,7 +60,9 @@ def load_credentials(api: str) -> str:
                 raise ValueError("unsafe permissions")
             data = json.load(stream)
         if (
-            data["api"] != api
+            # A login saved while the API was on the website host stays valid on
+            # the API host. Only that one move is allowed.
+            data["api"] not in (api, WEBSITE.get(api, api))
             or data["expires_at"] <= time.time()
             or not isinstance(data["access_token"], str)
         ):

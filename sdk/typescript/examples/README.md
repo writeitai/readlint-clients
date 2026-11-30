@@ -56,7 +56,7 @@ no longer need it.
 
 The program calls `getEvaluation` for that ID. SDK read retries can repeat the
 GET after a transient failure. It makes no evaluation submission, account
-change or billing instruction. It pins the origin to `https://readlint.com`.
+change or billing instruction. It pins the origin to `https://api.readlint.com`.
 
 Running or failed evaluations produce no file. Read a running ID again later;
 do not submit again just to obtain a checklist. A 404 can mean expiry,

@@ -101,7 +101,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const [id, output, extra] = process.argv.slice(2);
     if (!id || !output || extra) throw new Error("Usage: node revision-checklist.js <evaluation-id> <new-output.md>");
     // Pin the hosted origin so a development environment cannot redirect the key.
-    await saveChecklist(new Readlint({ baseUrl: "https://readlint.com" }), id, output);
+    await saveChecklist(new Readlint({ baseUrl: "https://api.readlint.com" }), id, output);
     console.error("Saved a private checklist. Keep it and the source report out of Git.");
   } catch (error) {
     if (error instanceof ReadlintError) {

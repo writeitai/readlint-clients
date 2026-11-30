@@ -103,7 +103,7 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
-        with Readlint(base_url="https://readlint.com") as client:
+        with Readlint(base_url="https://api.readlint.com") as client:
             export_report(client, str(args.evaluation_id), args.output)
     except ReadlintError as error:
         print(

@@ -31,6 +31,20 @@ def test_atomic_owner_only_and_origin_bound(credentials):
             load_credentials(client.base_url)
 
 
+def test_login_saved_for_the_website_host_works_on_the_api_host(credentials):
+    with Readlint(base_url="https://readlint.com") as old:
+        save_credentials(old, "rlk_saved", 3600)
+    assert Readlint().base_url == "https://api.readlint.com"
+    assert load_credentials("https://api.readlint.com") == "rlk_saved"
+    # Only that one move: other origins never receive the saved key.
+    with Readlint(base_url="https://api.readlint.com") as new:
+        save_credentials(new, "rlk_new", 3600)
+    with pytest.raises(ReadlintError):
+        load_credentials("https://readlint.com")
+    with pytest.raises(ReadlintError):
+        load_credentials("https://other.invalid")
+
+
 @pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")
 def test_refuse_insecure_credentials(credentials):
     credentials.parent.mkdir()

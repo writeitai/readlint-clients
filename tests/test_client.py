@@ -191,3 +191,17 @@ def test_missing_credentials(monkeypatch):
     monkeypatch.delenv("READLINT_API_KEY", raising=False)
     with Readlint() as client, pytest.raises(ReadlintError, match="uvx readlint login"):
         client.list_evaluations()
+
+
+@pytest.mark.parametrize(
+    "url,expected",
+    [
+        ("HTTPS://API.Readlint.com/", "https://api.readlint.com"),
+        ("https://api.readlint.com:443", "https://api.readlint.com"),
+        ("https://sandbox.readlint.com:8443/", "https://sandbox.readlint.com:8443"),
+        ("http://[::1]:8000", "http://[::1]:8000"),
+    ],
+)
+def test_origins_are_canonical(url, expected):
+    with Readlint("key", base_url=url) as client:
+        assert client.base_url == expected

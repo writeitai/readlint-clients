@@ -117,7 +117,7 @@ def resume(folder: Path, *, retry_unknown: bool, polls: int) -> int:
             )
         # Bind origin too: this example always uses production, ignoring SDK env override.
         with Readlint(
-            api_key=key, base_url="https://readlint.com", timeout=120, max_retries=0
+            api_key=key, base_url="https://api.readlint.com", timeout=120, max_retries=0
         ) as client:
             return recover(client, folder, state, credential_hash, retry_unknown, polls)
 
