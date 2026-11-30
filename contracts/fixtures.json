@@ -83,7 +83,8 @@
         "credits_cents": 2500
       }
     ],
-    "trial_days": 14,
+    "trial_days": 7,
+    "reminder_days": 2,
     "trial_credits_cents": 100,
     "usage_rate_cents_per_million": 12,
     "start_lines": {
@@ -163,7 +164,8 @@
           "credits_cents": 2500
         }
       ],
-      "trial_days": 14,
+      "trial_days": 7,
+      "reminder_days": 2,
       "trial_credits_cents": 100,
       "usage_rate_cents_per_million": 12,
       "start_lines": {
@@ -217,7 +219,8 @@
           "credits_cents": 2500
         }
       ],
-      "trial_days": 14,
+      "trial_days": 7,
+      "reminder_days": 2,
       "trial_credits_cents": 100,
       "usage_rate_cents_per_million": 12,
       "start_lines": {
@@ -272,7 +275,8 @@
           "credits_cents": 2500
         }
       ],
-      "trial_days": 14,
+      "trial_days": 7,
+      "reminder_days": 2,
       "trial_credits_cents": 100,
       "usage_rate_cents_per_million": 12,
       "start_lines": {

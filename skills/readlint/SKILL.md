@@ -103,10 +103,11 @@ present its full disclosure and dated legal links before any paid acceptance.
 
 If the quote fails with `save_card_first`, give its `action_url` (the
 readlint.com plan page) to the user. There a human chooses the plan, starts the
-14-day free trial or skips it, and saves a card; you cannot start a trial.
+7-day free trial or skips it, and saves a card; you cannot start a trial.
 Saving the card with the trial also orders the chosen plan from the trial's end:
 status shows `plan`, `current_order_id`, `first_charge_at` and
-`first_charge_total_cents`, and nothing is charged before that date. Cancelling
+`first_charge_total_cents`, and nothing is charged before that date; a reminder
+comes 2 days before the first charge. Cancelling
 before then costs nothing and the trial keeps running until its end. When
 status has `can_start_now: true` and the user asks to start the paid plan now,
 run `npx readlint.com billing start-now --agree-to-pay --idempotency-key UUID --json`;

@@ -122,6 +122,7 @@ class BillingStatus(TypedDict):
     payment_action: PaymentAction | None
     plans: list[PlanView]
     trial_days: int
+    reminder_days: int
     trial_credits_cents: int
     usage_rate_cents_per_million: int
     start_lines: StartLines

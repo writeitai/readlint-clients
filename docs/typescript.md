@@ -26,18 +26,19 @@ account's plan. MCP remains limited to evaluations.
 
 Plans: `starter` (USD 5 a month, includes USD 5 of credits) and `pro` (USD 20 a
 month, includes USD 25 of credits). Extra usage costs USD 0.12 per million input
-tokens on both. Billing status lists `plans`, `trial_days`, `trial_credits_cents`
-and `usage_rate_cents_per_million`. A quote without a plan, including from
+tokens on both. Billing status lists `plans`, `trial_days`, `reminder_days`,
+`trial_credits_cents` and `usage_rate_cents_per_million`. A quote without a plan, including from
 clients before 0.9.0, is for `starter`; plan choice and start-now need 0.9.0.
 
 Without a saved card, a quote fails with `save_card_first` and an `action_url`
 such as `https://readlint.com/app/billing/plan?plan=pro`. Give that link to a
-human: on that page they choose the plan, start the 14-day free trial (with USD 1
+human: on that page they choose the plan, start the 7-day free trial (with USD 1
 of credits) or skip it, and save a card. Agents cannot start trials. Saving the
 card with the trial also orders the chosen plan from the trial's end date: status
 shows `plan`, `current_order_id`, `first_charge_at` and
-`first_charge_total_cents`, and nothing is charged before that date. Cancel
-before then and nothing is charged; the trial keeps running until its end.
+`first_charge_total_cents`, and nothing is charged before that date. A reminder
+comes 2 days before the first charge (`reminder_days`). Cancel before then and
+nothing is charged; the trial keeps running until its end.
 When status has `can_start_now: true`, starting now ends the trial and charges
 the first fee today. It needs explicit payment confirmation (`paidOrderConfirmed: true`)
 and the owner's "Agents can confirm paid orders" setting; do it only when the

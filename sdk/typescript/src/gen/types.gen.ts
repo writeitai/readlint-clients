@@ -90,6 +90,10 @@ export type AgentBillingStatus = {
      * Plans
      */
     plans: Array<PlanView>;
+    /**
+     * Reminder Days
+     */
+    reminder_days: number;
     start_lines: StartLines;
     /**
      * Suspended

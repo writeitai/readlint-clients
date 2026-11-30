@@ -191,6 +191,10 @@
             "title": "Plans",
             "type": "array"
           },
+          "reminder_days": {
+            "title": "Reminder Days",
+            "type": "integer"
+          },
           "start_lines": {
             "$ref": "#/components/schemas/StartLines"
           },
@@ -248,6 +252,7 @@
           "invoices",
           "plans",
           "trial_days",
+          "reminder_days",
           "trial_credits_cents",
           "usage_rate_cents_per_million",
           "start_lines",
@@ -418,8 +423,8 @@
           "plan_line",
           "start_now_required",
           "plan",
-          "plan_name",
           "first_charge_at",
+          "plan_name",
           "currency",
           "monthly_credits_cents",
           "usage_rate_cents_per_million",
