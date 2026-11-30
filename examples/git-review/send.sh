@@ -36,7 +36,7 @@ IFS= read -r answer
 [ "$answer" = SEND ] || { printf 'Nothing sent.\n' >&2; exit 1; }
 # A failed request must not truncate the previous successful response.
 response=$(mktemp "$state/response.XXXXXXXX")
-if uvx --from readlint==0.6.0 readlint check "$input" \
+if uvx --from readlint==0.8.0 readlint check "$input" \
   --idempotency-key "$(cat "$state/key.txt")" --json > "$response"; then
   mv "$response" "$state/submission.json"
   cat "$state/submission.json"
