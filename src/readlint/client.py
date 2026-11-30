@@ -42,6 +42,7 @@ _RECOVERY = {
     "terms_version_mismatch": "Use the Terms version in a fresh quote.",
     "paid_order_consent_required": "Explicit paid-order confirmation is required.",
     "paid_order_already_confirmed": "Read the current order in billing status.",
+    "start_now_required": "Consumers must ask to start the paid plan now: pass --start-now / start_now=True after reading the quote's disclosure.",
     "save_card_first": "Save a payment method using the returned payment link.",
     "billing_address_required": "Complete the billing address using the returned payment link.",
     "validation_error": "Check the input and command help before retrying.",
@@ -338,8 +339,13 @@ class Readlint:
         terms_version: str,
         paid_order_confirmed: bool,
         idempotency_key: str,
+        start_now: bool = False,
     ) -> BillingOrder:
-        """Explicit acceptance. Never automatically retries a financial instruction."""
+        """Explicit acceptance. Never automatically retries a financial instruction.
+
+        Consumers must pass start_now=True: the paid plan starts now, and
+        withdrawing within 14 days means paying for what was used.
+        """
         if paid_order_confirmed is not True:
             raise ValueError("paid_order_confirmed must be explicitly True.")
         return cast(
@@ -352,6 +358,7 @@ class Readlint:
                     "quote_id": str(UUID(quote_id)),
                     "terms_version": terms_version,
                     "paid_order_confirmed": True,
+                    "start_now": start_now,
                 },
             ),
         )

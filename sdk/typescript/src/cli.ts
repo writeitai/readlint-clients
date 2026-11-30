@@ -18,7 +18,9 @@ Commands:
   get UUID, delete UUID      Read or delete an evaluation
   agent-permissions get     Read the owner’s agent billing policy
   billing status|quote|portal  Read billing, get a nonbinding quote or payment link
-  billing order             --quote-id UUID --terms-version VERSION --agree-to-pay --idempotency-key UUID
+  billing order             --quote-id UUID --terms-version VERSION --agree-to-pay --idempotency-key UUID [--start-now]
+                            Consumers must pass --start-now: the paid plan starts now, and
+                            withdrawing within 14 days means paying for what was used
   billing cancel            --idempotency-key UUID (retain for recovery)
   login, logout             Approve device login or remove local credentials
   mcp                       Serve four MCP tools over stdio
@@ -43,7 +45,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     const {values, positionals} = parseArgs({args: argv, allowPositionals: true, strict: true, options: {
       json: {type: "boolean"}, "api-key": {type: "string"}, "base-url": {type: "string"}, timeout: {type: "string"},
       help: {type: "boolean", short: "h"}, version: {type: "boolean"}, title: {type: "string"},
-      "quote-id": {type: "string"}, "terms-version": {type: "string"}, "agree-to-pay": {type: "boolean"},
+      "quote-id": {type: "string"}, "terms-version": {type: "string"}, "agree-to-pay": {type: "boolean"}, "start-now": {type: "boolean"},
       description: {type: "string"}, "idempotency-key": {type: "string"}, limit: {type: "string"}, offset: {type: "string"},
     }});
     if (values.help) { console.log(HELP); return 0; }
@@ -54,8 +56,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
         positionals.length !== (takesArgument ? 2 : 1)) throw new TypeError();
     if (command === "agent-permissions" && argument !== "get") throw new TypeError();
     if (command === "billing" && !["status", "quote", "portal", "order", "cancel"].includes(argument)) throw new TypeError();
-    for (const flag of ["title", "description", "idempotency-key", "limit", "offset", "quote-id", "terms-version", "agree-to-pay"] as const) {
-      if (values[flag] !== undefined && !(["check", "evaluate"].includes(command) ? ["title", "description", "idempotency-key"] : command === "list" ? ["limit", "offset"] : command === "billing" && argument === "order" ? ["idempotency-key", "quote-id", "terms-version", "agree-to-pay"] : command === "billing" && argument === "cancel" ? ["idempotency-key"] : []).includes(flag)) throw new TypeError();
+    for (const flag of ["title", "description", "idempotency-key", "limit", "offset", "quote-id", "terms-version", "agree-to-pay", "start-now"] as const) {
+      if (values[flag] !== undefined && !(["check", "evaluate"].includes(command) ? ["title", "description", "idempotency-key"] : command === "list" ? ["limit", "offset"] : command === "billing" && argument === "order" ? ["idempotency-key", "quote-id", "terms-version", "agree-to-pay", "start-now"] : command === "billing" && argument === "cancel" ? ["idempotency-key"] : []).includes(flag)) throw new TypeError();
     }
     const timeoutMs = values.timeout === undefined ? 120_000 : Math.ceil(Number(values.timeout) * 1000);
     const options: ReadlintOptions = {apiKey: values["api-key"], baseUrl: values["base-url"], timeoutMs};
@@ -92,7 +94,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
             activeSubmissionKey = submissionKey;
             console.error(`Idempotency key: ${submissionKey}`);
             if (argument === "cancel") result = await client.cancelBillingPlan({idempotencyKey: submissionKey});
-            else result = await client.confirmBillingOrder(values["quote-id"]!, {termsVersion: values["terms-version"]!, paidOrderConfirmed: true, idempotencyKey: submissionKey});
+            else result = await client.confirmBillingOrder(values["quote-id"]!, {termsVersion: values["terms-version"]!, paidOrderConfirmed: true, idempotencyKey: submissionKey, startNow: values["start-now"] === true});
           }
         }
         else if (command === "get") result = await client.getEvaluation(argument);

@@ -51,6 +51,7 @@
   },
   "billing_status": {
     "enabled": true,
+    "business": false,
     "payment_method_ready": true,
     "trial_available": false,
     "trial_ends_at": null,
@@ -88,7 +89,8 @@
     "privacy_url": "https://readlint.com/privacy/2026-11-27-newsletter",
     "disclosure_version": "2026-11-27-agent-orders-v1",
     "disclosure_text": "Test-only fixture: USD 5 before tax, USD 1.05 tax, USD 6.05 total.",
-    "affirmation": "I confirm this paid order and monthly renewal."
+    "affirmation": "I confirm this paid order and monthly renewal.",
+    "start_now_required": true
   },
   "billing_order": {
     "accepted": true,
@@ -97,6 +99,7 @@
     "accepted_state": "payment_pending",
     "current": {
       "enabled": true,
+      "business": false,
       "payment_method_ready": true,
       "trial_available": false,
       "trial_ends_at": null,
@@ -123,6 +126,7 @@
     "trial_period_id": null,
     "current": {
       "enabled": true,
+      "business": false,
       "payment_method_ready": true,
       "trial_available": false,
       "trial_ends_at": null,

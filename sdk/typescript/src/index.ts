@@ -24,6 +24,7 @@ const RECOVERY: Record<string, string> = {
   terms_version_mismatch: "Use the Terms version in a fresh quote.",
   paid_order_consent_required: "Explicit paid-order confirmation is required.",
   paid_order_already_confirmed: "Read the current order in billing status.",
+  start_now_required: "Consumers must ask to start the paid plan now: pass --start-now / startNow: true after reading the quote's disclosure.",
   save_card_first: "Save a payment method using the returned payment link.",
   billing_address_required: "Complete the billing address using the returned payment link.",
   validation_error: "Check the input before retrying.",
@@ -163,10 +164,10 @@ export class Readlint {
     return this.#request("POST", "/v1/billing/quote", false);
   }
 
-  /** Explicit paid instruction; never automatically retried. */
-  confirmBillingOrder(quoteId: string, options: {termsVersion: string; paidOrderConfirmed: true; idempotencyKey: string}): Promise<OrderAccepted> {
+  /** Explicit paid instruction; never automatically retried. Consumers must pass startNow: true: the paid plan starts now, and withdrawing within 14 days means paying for what was used. */
+  confirmBillingOrder(quoteId: string, options: {termsVersion: string; paidOrderConfirmed: true; idempotencyKey: string; startNow?: boolean}): Promise<OrderAccepted> {
     if (options?.paidOrderConfirmed !== true) throw new TypeError("paidOrderConfirmed must be explicitly true.");
-    return this.#request("POST", "/v1/billing/order", false, JSON.stringify({quote_id: uuid(quoteId), terms_version: options.termsVersion, paid_order_confirmed: true}), {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
+    return this.#request("POST", "/v1/billing/order", false, JSON.stringify({quote_id: uuid(quoteId), terms_version: options.termsVersion, paid_order_confirmed: true, start_now: options.startNow ?? false}), {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
   }
 
   cancelBillingPlan(options: {idempotencyKey: string}): Promise<Cancellation> {

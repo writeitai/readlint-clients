@@ -24,7 +24,11 @@ account's plan. MCP remains limited to evaluations.
 
 `getBillingStatus()`, `createBillingQuote()` and `createBillingPortal()` are typed.
 `confirmBillingOrder(quoteId, {termsVersion, paidOrderConfirmed: true,
-idempotencyKey})` requires explicit consent. `cancelBillingPlan({idempotencyKey})`
+idempotencyKey, startNow})` requires explicit consent. Consumers must pass
+`startNow: true`: the paid plan starts now, and withdrawing within 14 days means
+paying for what was used. The quote's `start_now_required` says when it is
+needed; status `business` is true for business accounts, which do not need it.
+Without it, a consumer order fails with `start_now_required`. `cancelBillingPlan({idempotencyKey})`
 freezes the original target. Both keys are caller-supplied UUIDs, with no automatic
 retries. Read status after uncertainty and reuse the same input to recover.
 

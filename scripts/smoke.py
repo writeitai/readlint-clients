@@ -304,6 +304,7 @@ def main():
                         "--terms-version",
                         "2026-11-25",
                         "--agree-to-pay",
+                        "--start-now",
                         "--idempotency-key",
                         EVALUATION_ID,
                     ),
@@ -329,6 +330,7 @@ def main():
                         terms_version="2026-11-25",
                         paid_order_confirmed=True,
                         idempotency_key=EVALUATION_ID,
+                        start_now=True,
                     )
                     == billing_fixtures["billing_order"]
                 )

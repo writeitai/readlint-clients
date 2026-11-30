@@ -7,6 +7,10 @@
             "title": "Access Active",
             "type": "boolean"
           },
+          "business": {
+            "title": "Business",
+            "type": "boolean"
+          },
           "cancelled_at": {
             "anyOf": [
               {
@@ -143,6 +147,7 @@
         },
         "required": [
           "enabled",
+          "business",
           "payment_method_ready",
           "trial_available",
           "trial_ends_at",
@@ -246,6 +251,10 @@
             "title": "Renewal Terms",
             "type": "string"
           },
+          "start_now_required": {
+            "title": "Start Now Required",
+            "type": "boolean"
+          },
           "subtotal_cents": {
             "title": "Subtotal Cents",
             "type": "integer"
@@ -290,7 +299,8 @@
           "privacy_url",
           "disclosure_version",
           "disclosure_text",
-          "affirmation"
+          "affirmation",
+          "start_now_required"
         ],
         "title": "AgentQuote",
         "type": "object"
@@ -959,6 +969,11 @@
             "format": "uuid",
             "title": "Quote Id",
             "type": "string"
+          },
+          "start_now": {
+            "default": false,
+            "title": "Start Now",
+            "type": "boolean"
           },
           "terms_version": {
             "maxLength": 40,

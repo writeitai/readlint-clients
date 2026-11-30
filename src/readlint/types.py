@@ -85,6 +85,7 @@ class PendingSetup(TypedDict):
 
 class BillingStatus(TypedDict):
     enabled: bool
+    business: bool
     payment_method_ready: bool
     trial_available: bool
     trial_ends_at: str | None
@@ -126,6 +127,7 @@ class BillingQuote(TypedDict):
     disclosure_version: str
     disclosure_text: str
     affirmation: str
+    start_now_required: bool
 
 
 class BillingOrder(TypedDict):

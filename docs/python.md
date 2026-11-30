@@ -25,7 +25,11 @@ account's plan. MCP remains limited to evaluations.
 
 `get_billing_status()`, `create_billing_quote()` and `create_billing_portal()`
 return typed dictionaries. `confirm_billing_order(quote_id, terms_version=...,
-paid_order_confirmed=True, idempotency_key=...)` requires explicit consent.
+paid_order_confirmed=True, idempotency_key=..., start_now=False)` requires explicit consent.
+Consumers must pass `start_now=True`: the paid plan starts now, and withdrawing
+within 14 days means paying for what was used. The quote's `start_now_required`
+says when it is needed; status `business` is true for business accounts, which
+do not need it. Without it, a consumer order fails with `start_now_required`.
 `cancel_billing_plan(idempotency_key=...)` freezes the original target.
 Both mutation keys are caller-supplied UUIDs, with no automatic retries.
 Read status after uncertainty and reuse the same input to recover.

@@ -53,3 +53,34 @@ test("CLI cannot infer payment consent and preserves validated denials", async (
     assert.ok(!diagnostics.join("\n").includes("PRIVATE_SECRET"));
   } finally { globalThis.fetch = original; console.log = log; console.error = err; }
 });
+
+test("orders send startNow and explain start_now_required", async () => {
+  const bodies = [];
+  const client = new Readlint({apiKey: "key", fetch: async (url, options) => {
+    bodies.push(JSON.parse(options.body));
+    return new Response(JSON.stringify({detail: {code: "start_now_required"}}), {status: 422});
+  }});
+  for (const startNow of [undefined, true]) {
+    await assert.rejects(client.confirmBillingOrder(id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: id, startNow}), error => {
+      assert.equal(error.code, "start_now_required"); assert.ok(error.message.includes("startNow: true")); return true;
+    });
+  }
+  assert.deepEqual(bodies.map(body => body.start_now), [false, true]);
+});
+
+test("CLI sends --start-now only for orders", async () => {
+  const original = globalThis.fetch, err = console.error;
+  const bodies = [], diagnostics = [];
+  globalThis.fetch = async (url, options) => { bodies.push(JSON.parse(options.body)); return new Response(JSON.stringify({detail: {code: "start_now_required"}}), {status: 422}); };
+  console.error = value => diagnostics.push(value);
+  try {
+    const order = ["billing", "order", "--json", "--api-key", "key", "--idempotency-key", id, "--quote-id", id, "--terms-version", "2026-11-25", "--agree-to-pay"];
+    assert.equal(await main(order), 1);
+    assert.equal(await main([...order, "--start-now"]), 1);
+    assert.deepEqual(bodies.map(body => body.start_now), [false, true]);
+    const problem = JSON.parse(diagnostics.at(-1)).error;
+    assert.equal(problem.code, "start_now_required"); assert.ok(problem.message.includes("--start-now"));
+    assert.equal(await main(["billing", "cancel", "--json", "--api-key", "key", "--idempotency-key", id, "--start-now"]), 1);
+    assert.equal(bodies.length, 2);
+  } finally { globalThis.fetch = original; console.error = err; }
+});

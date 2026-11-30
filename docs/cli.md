@@ -27,11 +27,16 @@ readlint billing status --json
 readlint billing quote --json
 readlint billing portal --json
 readlint billing cancel --idempotency-key "$CANCEL_UUID" --json
-readlint billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --idempotency-key "$ORDER_UUID" --json
+readlint billing order --quote-id "$QUOTE_UUID" --terms-version "$TERMS_VERSION" --agree-to-pay --start-now --idempotency-key "$ORDER_UUID" --json
 ```
 
 Review the full quote and its dated legal links before confirming. Order/cancel
 require a UUID you retain. There is no `--yes` substitute for `--agree-to-pay`.
+Consumers must also pass `--start-now`: the paid plan starts now, and
+withdrawing within 14 days means paying for what was used. The quote's
+`start_now_required` says when it is needed; billing status `business` is true
+for business accounts, which do not need it. Without it, a consumer order
+fails with `start_now_required`.
 Financial writes are never automatically retried. After uncertainty, read status
 and reuse the original UUID and body; never request a different quote just to
 recover. Commands work without a TTY and never open a browser. Results use
