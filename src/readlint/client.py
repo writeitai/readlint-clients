@@ -42,7 +42,7 @@ _RECOVERY = {
     "terms_version_mismatch": "Use the Terms version in a fresh quote.",
     "paid_order_consent_required": "Explicit paid-order confirmation is required.",
     "paid_order_already_confirmed": "Read the current order in billing status.",
-    "start_now_required": "Consumers must ask to start the paid plan now: pass --start-now / start_now=True after reading the quote's disclosure.",
+    "start_now_required": "Upgrade to readlint/readlint.com 0.7.0 or later if needed. Consumers must ask to start the paid plan now: pass --start-now / start_now=True after reading the quote's disclosure.",
     "save_card_first": "Save a payment method using the returned payment link.",
     "billing_address_required": "Complete the billing address using the returned payment link.",
     "validation_error": "Check the input and command help before retrying.",

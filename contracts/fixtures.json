@@ -90,7 +90,9 @@
     "disclosure_version": "2026-11-27-agent-orders-v1",
     "disclosure_text": "Test-only fixture: USD 5 before tax, USD 1.05 tax, USD 6.05 total.",
     "affirmation": "I confirm this paid order and monthly renewal.",
-    "start_now_required": true
+    "start_now_required": true,
+    "plan_line": "Your plan starts now. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used.",
+    "start_now_action": "Upgrade to readlint/readlint.com 0.7.0 or later and explicitly request start now after reviewing a fresh quote."
   },
   "billing_order": {
     "accepted": true,

@@ -128,6 +128,8 @@ class BillingQuote(TypedDict):
     disclosure_text: str
     affirmation: str
     start_now_required: bool
+    start_now_action: str | None
+    plan_line: str
 
 
 class BillingOrder(TypedDict):

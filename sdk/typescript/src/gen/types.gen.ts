@@ -139,6 +139,10 @@ export type AgentQuote = {
      */
     monthly_credits_cents: number;
     /**
+     * Plan Line
+     */
+    plan_line: string;
+    /**
      * Privacy Url
      */
     privacy_url: string;
@@ -154,6 +158,10 @@ export type AgentQuote = {
      * Renewal Terms
      */
     renewal_terms: string;
+    /**
+     * Start Now Action
+     */
+    start_now_action: string | null;
     /**
      * Start Now Required
      */

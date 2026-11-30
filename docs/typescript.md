@@ -39,3 +39,10 @@ human payment step. Key orders remain gated pending email and legal verification
 `ReadlintError.details` preserves validated permission `action`, `settings_url`
 and `retryable`, and known Stripe recovery `action_url`. Settings URLs use the
 configured API origin. Other server text stays sanitized.
+
+Consumer orders require an explicit start request. If an older client shows
+`validation_error` for an order, read a fresh billing quote and its
+`start_now_action`. Upgrade both the CLI and SDK to 0.7.0 or later, review
+`disclosure_text`, then explicitly use `--start-now`, `start_now=True` in Python,
+or `startNow: true` in TypeScript. Billing in the web app is also available.
+Never infer consent or automatically retry an order with a changed body.

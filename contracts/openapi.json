@@ -235,6 +235,10 @@
             "title": "Monthly Credits Cents",
             "type": "integer"
           },
+          "plan_line": {
+            "title": "Plan Line",
+            "type": "string"
+          },
           "privacy_url": {
             "title": "Privacy Url",
             "type": "string"
@@ -250,6 +254,17 @@
           "renewal_terms": {
             "title": "Renewal Terms",
             "type": "string"
+          },
+          "start_now_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Now Action"
           },
           "start_now_required": {
             "title": "Start Now Required",
@@ -286,6 +301,8 @@
           "tax_cents",
           "total_cents",
           "expires_at",
+          "plan_line",
+          "start_now_required",
           "currency",
           "monthly_credits_cents",
           "usage_rate_cents_per_million",
@@ -300,7 +317,7 @@
           "disclosure_version",
           "disclosure_text",
           "affirmation",
-          "start_now_required"
+          "start_now_action"
         ],
         "title": "AgentQuote",
         "type": "object"
