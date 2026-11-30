@@ -32,6 +32,8 @@ def repository(tmp_path):
         ("prefect-docs", "false"),
         ("traffic", "true"),
         ("traffic-docs", "false"),
+        ("refresh", "true"),
+        ("refresh-docs", "false"),
         ("code", "true"),
         ("typescript", "false"),
         ("contract", "false"),
@@ -53,6 +55,8 @@ def test_classification(repository, change, expected):
             "prefect-docs": "examples/prefect-review/README.md",
             "traffic": "examples/deployment-traffic-switch/demo.py",
             "traffic-docs": "examples/deployment-traffic-switch/README.md",
+            "refresh": "examples/cache-refresh-choice/refresh.py",
+            "refresh-docs": "examples/cache-refresh-choice/README.md",
             "code": "src/module.py",
             "typescript": "sdk/typescript/src/index.ts",
             "contract": "contracts/openapi.json",
@@ -87,7 +91,16 @@ def test_classification(repository, change, expected):
     )
     assert flags["contract"] == (
         "false"
-        if change in {"docs", "prefect", "prefect-docs", "traffic", "traffic-docs"}
+        if change
+        in {
+            "docs",
+            "prefect",
+            "prefect-docs",
+            "traffic",
+            "traffic-docs",
+            "refresh",
+            "refresh-docs",
+        }
         else "true"
     )
     assert flags["prefect"] == (
