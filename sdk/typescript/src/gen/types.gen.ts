@@ -75,6 +75,10 @@ export type AgentBillingStatus = {
     payment_method_ready: boolean;
     pending_setup: PendingSetup | null;
     /**
+     * Period Credits Cents
+     */
+    period_credits_cents: number | null;
+    /**
      * Period Ends At
      */
     period_ends_at: string | null;
@@ -223,6 +227,10 @@ export type AgentQuote = {
      * Start Now Required
      */
     start_now_required: boolean;
+    /**
+     * Starts Now
+     */
+    starts_now: boolean;
     /**
      * Subtotal Cents
      */

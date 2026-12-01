@@ -110,6 +110,7 @@ class BillingStatus(TypedDict):
     period_ends_at: str | None
     period_kind: Literal["trial", "paid"] | None
     credits_remaining_cents: float
+    period_credits_cents: int | None
     usage_above_credits_cents: float
     fractional_balance_cents: float
     invoices: list[BillingInvoice]
@@ -160,6 +161,7 @@ class BillingQuote(TypedDict):
     plan: PlanCode
     plan_name: str
     first_charge_at: str
+    starts_now: bool
 
 
 class BillingOrder(TypedDict):

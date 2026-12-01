@@ -142,6 +142,17 @@
               }
             ]
           },
+          "period_credits_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Credits Cents"
+          },
           "period_ends_at": {
             "anyOf": [
               {
@@ -254,6 +265,7 @@
           "trial_days",
           "reminder_days",
           "trial_credits_cents",
+          "period_credits_cents",
           "usage_rate_cents_per_million",
           "start_lines",
           "plan",
@@ -389,6 +401,10 @@
             "title": "Start Now Required",
             "type": "boolean"
           },
+          "starts_now": {
+            "title": "Starts Now",
+            "type": "boolean"
+          },
           "subtotal_cents": {
             "title": "Subtotal Cents",
             "type": "integer"
@@ -424,6 +440,7 @@
           "start_now_required",
           "plan",
           "first_charge_at",
+          "starts_now",
           "plan_name",
           "currency",
           "monthly_credits_cents",

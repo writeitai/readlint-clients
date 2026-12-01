@@ -61,6 +61,7 @@
     "period_ends_at": "2026-12-27T10:00:00Z",
     "period_kind": "paid",
     "credits_remaining_cents": 0.0,
+    "period_credits_cents": 500,
     "usage_above_credits_cents": 1.2,
     "fractional_balance_cents": 0.0,
     "invoices": [],
@@ -123,7 +124,8 @@
     "start_now_action": "Upgrade to readlint/readlint.com 0.7.0 or later and explicitly request start now after reviewing a fresh quote.",
     "plan": "starter",
     "plan_name": "Starter",
-    "first_charge_at": "2026-11-27T10:00:00Z"
+    "first_charge_at": "2026-11-27T10:00:00Z",
+    "starts_now": true
   },
   "billing_order": {
     "accepted": true,
@@ -142,6 +144,7 @@
       "period_ends_at": "2026-12-27T10:00:00Z",
       "period_kind": "paid",
       "credits_remaining_cents": 0.0,
+      "period_credits_cents": 500,
       "usage_above_credits_cents": 1.2,
       "fractional_balance_cents": 0.0,
       "invoices": [],
@@ -197,6 +200,7 @@
       "period_ends_at": "2026-12-27T10:00:00Z",
       "period_kind": "paid",
       "credits_remaining_cents": 0.0,
+      "period_credits_cents": 500,
       "usage_above_credits_cents": 1.2,
       "fractional_balance_cents": 0.0,
       "invoices": [],
@@ -253,6 +257,7 @@
       "period_ends_at": "2026-12-27T10:00:00Z",
       "period_kind": "paid",
       "credits_remaining_cents": 0.0,
+      "period_credits_cents": 2500,
       "usage_above_credits_cents": 1.2,
       "fractional_balance_cents": 0.0,
       "invoices": [],
