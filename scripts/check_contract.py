@@ -46,6 +46,7 @@ def check_coverage(schema):
                     "POST /v1/billing/quote",
                     "POST /v1/billing/order",
                     "POST /v1/billing/cancel",
+                    "POST /v1/billing/start-now",
                     "POST /v1/billing/portal",
                 }, f"{name}: unsupported exclusion; review the public client surface"
 

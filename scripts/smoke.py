@@ -293,7 +293,7 @@ def main():
             )
             for args, expected in [
                 (("billing", "status"), "billing_status"),
-                (("billing", "quote"), "billing_quote"),
+                (("billing", "quote", "--plan", "pro"), "billing_quote"),
                 (("billing", "portal"), "billing_portal"),
                 (
                     (
@@ -313,6 +313,16 @@ def main():
                 (
                     ("billing", "cancel", "--idempotency-key", EVALUATION_ID),
                     "billing_cancel",
+                ),
+                (
+                    (
+                        "billing",
+                        "start-now",
+                        "--agree-to-pay",
+                        "--idempotency-key",
+                        EVALUATION_ID,
+                    ),
+                    "billing_start-now",
                 ),
             ]:
                 assert cli(*args) == billing_fixtures[expected]
@@ -337,6 +347,14 @@ def main():
                 assert (
                     client.cancel_billing_plan(idempotency_key=EVALUATION_ID)
                     == billing_fixtures["billing_cancel"]
+                )
+                assert (
+                    client.start_paid_plan_now(
+                        EVALUATION_ID,
+                        paid_order_confirmed=True,
+                        idempotency_key=EVALUATION_ID,
+                    )
+                    == billing_fixtures["billing_start-now"]
                 )
                 assert (
                     client.get_agent_permissions()["agents_can_confirm_paid_orders"]

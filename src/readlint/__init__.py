@@ -9,11 +9,14 @@ from readlint.types import (
     BillingOrder,
     BillingPortal,
     BillingQuote,
+    BillingStartedNow,
     BillingStatus,
     Evaluation,
     EvaluationPage,
     EvaluationReport,
     EvaluationSummary,
+    PlanCode,
+    PlanView,
 )
 
 __version__ = version("readlint")
@@ -23,11 +26,14 @@ __all__ = [
     "BillingOrder",
     "BillingPortal",
     "BillingQuote",
+    "BillingStartedNow",
     "BillingStatus",
     "Evaluation",
     "EvaluationPage",
     "EvaluationReport",
     "EvaluationSummary",
+    "PlanCode",
+    "PlanView",
     "Readlint",
     "ReadlintError",
 ]

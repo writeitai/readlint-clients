@@ -1,12 +1,15 @@
 // Fetch transport and private credentials adapted from mountable's TypeScript SDK.
 import type {
   EvaluationResult, EvaluationPage, EvaluationReport, EvaluationSummary,
-  EvaluationRequest, DeviceCodeResponse, DeviceTokenResponse, AgentPermissions, AgentBillingStatus, AgentQuote, OrderAccepted, Cancellation, PortalLink,
+  EvaluationRequest, DeviceCodeResponse, DeviceTokenResponse, AgentPermissions, AgentBillingStatus, AgentQuote, OrderAccepted, Cancellation, PortalLink, PlanStartedNow, QuoteInstruction,
 } from "./gen/types.gen.js";
 export type {
   EvaluationResult as Evaluation, EvaluationPage, EvaluationReport, EvaluationSummary,
-  CheckResult, ProseResult, PhraseResult, DeviceCodeResponse, DeviceTokenResponse, AgentPermissions, AgentBillingStatus, AgentQuote, OrderAccepted, Cancellation, PortalLink,
+  CheckResult, ProseResult, PhraseResult, DeviceCodeResponse, DeviceTokenResponse, AgentPermissions, AgentBillingStatus, AgentQuote, OrderAccepted, Cancellation, PortalLink, PlanStartedNow, PlanView, StartLines,
 } from "./gen/types.gen.js";
+
+/** A plan code accepted by createBillingQuote. */
+export type PlanCode = NonNullable<QuoteInstruction["plan"]>;
 
 const RECOVERY: Record<string, string> = {
   authentication_required: "Pass apiKey or set READLINT_API_KEY; obtain a key in the web app or with `npx readlint.com login`.",
@@ -25,7 +28,9 @@ const RECOVERY: Record<string, string> = {
   paid_order_consent_required: "Explicit paid-order confirmation is required.",
   paid_order_already_confirmed: "Read the current order in billing status.",
   start_now_required: "Upgrade to readlint/readlint.com 0.7.0 or later if needed. Consumers must ask to start the paid plan now: pass --start-now / startNow: true after reading the quote's disclosure.",
-  save_card_first: "Save a payment method using the returned payment link.",
+  save_card_first: "A human must open the returned link to choose the plan, start the free trial or skip it, and save a card.",
+  nothing_to_start: "There is no running trial with a scheduled order to start. Read billing status.",
+  withdrawal_under_review: "A withdrawal is under review. Read billing status or contact support@readlint.com.",
   billing_address_required: "Complete the billing address using the returned payment link.",
   validation_error: "Check the input before retrying.",
   invalid_request: "Check the request fields before trying again.",
@@ -115,7 +120,11 @@ function problem(status: number, body: unknown, baseUrl: string): ReadlintError 
   if (["save_card_first", "billing_address_required"].includes(code) && typeof detail?.action_url === "string") {
     try {
       const url = new URL(detail.action_url);
-      if (url.protocol === "https:" && ["billing.stripe.com", "checkout.stripe.com"].includes(url.host) && !url.username && !url.password && !url.hash && !/[\x00-\x20]/.test(detail.action_url)) action_url = detail.action_url;
+      // Stripe links, or the readlint.com plan page where a human chooses the plan and any trial and saves a card.
+      const website = Object.hasOwn(WEBSITE, baseUrl) ? WEBSITE[baseUrl] : baseUrl;
+      const stripe = url.protocol === "https:" && ["billing.stripe.com", "checkout.stripe.com"].includes(url.host);
+      const planPage = code === "save_card_first" && url.origin === website && url.pathname === "/app/billing/plan";
+      if ((stripe || planPage) && !url.username && !url.password && !url.hash && !/[\x00-\x20]/.test(detail.action_url)) action_url = detail.action_url;
     } catch { /* omit an unsafe recovery URL */ }
   }
   return new ReadlintError(code,
@@ -163,8 +172,10 @@ export class Readlint {
     return this.#request("GET", "/v1/billing/status", true);
   }
 
-  createBillingQuote(): Promise<AgentQuote> {
-    return this.#request("POST", "/v1/billing/quote", false);
+  /** Nonbinding quote for "starter" (default) or "pro" with the complete disclosure. */
+  createBillingQuote(options: {plan?: PlanCode} = {}): Promise<AgentQuote> {
+    const body: QuoteInstruction = {plan: options.plan ?? "starter"};
+    return this.#request("POST", "/v1/billing/quote", false, JSON.stringify(body), {"Content-Type": "application/json"});
   }
 
   /** Explicit paid instruction; never automatically retried. Consumers must pass startNow: true: start the paid plan as disclosed in the quote; withdrawal charges follow its disclosure and accepted Terms. */
@@ -175,6 +186,12 @@ export class Readlint {
 
   cancelBillingPlan(options: {idempotencyKey: string}): Promise<Cancellation> {
     return this.#request("POST", "/v1/billing/cancel", false, "{}", {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
+  }
+
+  /** End the running trial and charge the order's first fee today. orderId is the status's current_order_id; paidOrderConfirmed must be explicitly true. Never automatically retried; after a lost response reuse the same key and input. */
+  startPaidPlanNow(orderId: string, options: {paidOrderConfirmed: true; idempotencyKey: string}): Promise<PlanStartedNow> {
+    if (options?.paidOrderConfirmed !== true) throw new TypeError("paidOrderConfirmed must be explicitly true.");
+    return this.#request("POST", "/v1/billing/start-now", false, JSON.stringify({order_id: uuid(orderId), paid_order_confirmed: true}), {"Content-Type": "application/json", "Idempotency-Key": uuid(options.idempotencyKey)});
   }
 
   createBillingPortal(): Promise<PortalLink> {

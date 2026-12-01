@@ -61,6 +61,7 @@
     "period_ends_at": "2026-12-27T10:00:00Z",
     "period_kind": "paid",
     "credits_remaining_cents": 0.0,
+    "period_credits_cents": 500,
     "usage_above_credits_cents": 1.2,
     "fractional_balance_cents": 0.0,
     "invoices": [],
@@ -68,7 +69,35 @@
     "order_state": "active",
     "access_active": true,
     "pending_setup": null,
-    "payment_action": null
+    "payment_action": null,
+    "plans": [
+      {
+        "code": "starter",
+        "name": "Starter",
+        "monthly_cents": 500,
+        "credits_cents": 500
+      },
+      {
+        "code": "pro",
+        "name": "Pro",
+        "monthly_cents": 2000,
+        "credits_cents": 2500
+      }
+    ],
+    "trial_days": 7,
+    "reminder_days": 2,
+    "trial_credits_cents": 100,
+    "usage_rate_cents_per_million": 12,
+    "start_lines": {
+      "trial": "Your plan starts when your trial ends. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used.",
+      "now": "Your plan starts now. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used."
+    },
+    "plan": "starter",
+    "monthly_fee_cents": 500,
+    "current_order_id": "64dfbf5a-2016-41a0-ad7f-b6808929b5ae",
+    "first_charge_at": null,
+    "first_charge_total_cents": null,
+    "can_start_now": false
   },
   "billing_quote": {
     "quote_id": "64dfbf5a-2016-41a0-ad7f-b6808929b5ae",
@@ -92,7 +121,11 @@
     "affirmation": "I confirm this paid order and monthly renewal.",
     "start_now_required": true,
     "plan_line": "Your plan starts now. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used.",
-    "start_now_action": "Upgrade to readlint/readlint.com 0.7.0 or later and explicitly request start now after reviewing a fresh quote."
+    "start_now_action": "Upgrade to readlint/readlint.com 0.7.0 or later and explicitly request start now after reviewing a fresh quote.",
+    "plan": "starter",
+    "plan_name": "Starter",
+    "first_charge_at": "2026-11-27T10:00:00Z",
+    "starts_now": true
   },
   "billing_order": {
     "accepted": true,
@@ -111,6 +144,7 @@
       "period_ends_at": "2026-12-27T10:00:00Z",
       "period_kind": "paid",
       "credits_remaining_cents": 0.0,
+      "period_credits_cents": 500,
       "usage_above_credits_cents": 1.2,
       "fractional_balance_cents": 0.0,
       "invoices": [],
@@ -118,7 +152,35 @@
       "order_state": "active",
       "access_active": true,
       "pending_setup": null,
-      "payment_action": null
+      "payment_action": null,
+      "plans": [
+        {
+          "code": "starter",
+          "name": "Starter",
+          "monthly_cents": 500,
+          "credits_cents": 500
+        },
+        {
+          "code": "pro",
+          "name": "Pro",
+          "monthly_cents": 2000,
+          "credits_cents": 2500
+        }
+      ],
+      "trial_days": 7,
+      "reminder_days": 2,
+      "trial_credits_cents": 100,
+      "usage_rate_cents_per_million": 12,
+      "start_lines": {
+        "trial": "Your plan starts when your trial ends. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used.",
+        "now": "Your plan starts now. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used."
+      },
+      "plan": "starter",
+      "monthly_fee_cents": 500,
+      "current_order_id": "64dfbf5a-2016-41a0-ad7f-b6808929b5ae",
+      "first_charge_at": null,
+      "first_charge_total_cents": null,
+      "can_start_now": false
     },
     "retryable": false
   },
@@ -138,6 +200,7 @@
       "period_ends_at": "2026-12-27T10:00:00Z",
       "period_kind": "paid",
       "credits_remaining_cents": 0.0,
+      "period_credits_cents": 500,
       "usage_above_credits_cents": 1.2,
       "fractional_balance_cents": 0.0,
       "invoices": [],
@@ -145,10 +208,93 @@
       "order_state": "cancelled",
       "access_active": true,
       "pending_setup": null,
-      "payment_action": null
+      "payment_action": null,
+      "plans": [
+        {
+          "code": "starter",
+          "name": "Starter",
+          "monthly_cents": 500,
+          "credits_cents": 500
+        },
+        {
+          "code": "pro",
+          "name": "Pro",
+          "monthly_cents": 2000,
+          "credits_cents": 2500
+        }
+      ],
+      "trial_days": 7,
+      "reminder_days": 2,
+      "trial_credits_cents": 100,
+      "usage_rate_cents_per_million": 12,
+      "start_lines": {
+        "trial": "Your plan starts when your trial ends. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used.",
+        "now": "Your plan starts now. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used."
+      },
+      "plan": null,
+      "monthly_fee_cents": null,
+      "current_order_id": null,
+      "first_charge_at": null,
+      "first_charge_total_cents": null,
+      "can_start_now": false
     }
   },
   "billing_portal": {
     "url": "https://billing.stripe.com/test-fixture"
+  },
+  "billing_start-now": {
+    "started": true,
+    "order_id": "64dfbf5a-2016-41a0-ad7f-b6808929b5ae",
+    "current": {
+      "enabled": true,
+      "business": false,
+      "payment_method_ready": true,
+      "trial_available": false,
+      "trial_ends_at": null,
+      "paid_order_confirmed": true,
+      "cancelled_at": null,
+      "suspended": false,
+      "period_ends_at": "2026-12-27T10:00:00Z",
+      "period_kind": "paid",
+      "credits_remaining_cents": 0.0,
+      "period_credits_cents": 2500,
+      "usage_above_credits_cents": 1.2,
+      "fractional_balance_cents": 0.0,
+      "invoices": [],
+      "order_id": "64dfbf5a-2016-41a0-ad7f-b6808929b5ae",
+      "order_state": "payment_pending",
+      "access_active": true,
+      "pending_setup": null,
+      "payment_action": null,
+      "plans": [
+        {
+          "code": "starter",
+          "name": "Starter",
+          "monthly_cents": 500,
+          "credits_cents": 500
+        },
+        {
+          "code": "pro",
+          "name": "Pro",
+          "monthly_cents": 2000,
+          "credits_cents": 2500
+        }
+      ],
+      "trial_days": 7,
+      "reminder_days": 2,
+      "trial_credits_cents": 100,
+      "usage_rate_cents_per_million": 12,
+      "start_lines": {
+        "trial": "Your plan starts when your trial ends. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used.",
+        "now": "Your plan starts now. Cancel anytime. If you withdraw within 14 days, you pay only for what you\u2019ve used."
+      },
+      "plan": "pro",
+      "monthly_fee_cents": 2000,
+      "current_order_id": "64dfbf5a-2016-41a0-ad7f-b6808929b5ae",
+      "first_charge_at": null,
+      "first_charge_total_cents": null,
+      "can_start_now": false
+    },
+    "retryable": true
   }
 }

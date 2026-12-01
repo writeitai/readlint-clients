@@ -77,6 +77,13 @@ def validate_calls(calls, client, document=SCHEMA):
             content_type, media = next(iter(op["requestBody"]["content"].items()))
             assert headers["content-type"] == content_type
             body_schema = expand(media["schema"], document)
+            if "anyOf" in body_schema:
+                # An optional body (quote): clients always send its object form.
+                body_schema = next(
+                    branch
+                    for branch in body_schema["anyOf"]
+                    if branch.get("type") == "object"
+                )
             # Exercise all supported fields, including optional fields. A new
             # parameter cannot be covered by editing just the inventory.
             assert set(call["body"]) == set(body_schema["properties"])
@@ -156,7 +163,7 @@ def test_python_requests(transport):
         )
         assert client.get_agent_permissions() == FIXTURES["agent_permissions"]
         assert client.get_billing_status() == FIXTURES["billing_status"]
-        assert client.create_billing_quote() == FIXTURES["billing_quote"]
+        assert client.create_billing_quote(plan="pro") == FIXTURES["billing_quote"]
         assert (
             client.confirm_billing_order(
                 ID,
@@ -169,6 +176,12 @@ def test_python_requests(transport):
         )
         assert (
             client.cancel_billing_plan(idempotency_key=ID) == FIXTURES["billing_cancel"]
+        )
+        assert (
+            client.start_paid_plan_now(
+                ID, paid_order_confirmed=True, idempotency_key=ID
+            )
+            == FIXTURES["billing_start-now"]
         )
         assert client.create_billing_portal() == FIXTURES["billing_portal"]
         assert client.list_evaluations(limit=3, offset=2) == FIXTURES["page"]
@@ -186,7 +199,7 @@ def test_cli_requests(transport, monkeypatch, capsys):
         (["login"], {"signed_in": True}),
         (["agent-permissions", "get"], FIXTURES["agent_permissions"]),
         (["billing", "status"], FIXTURES["billing_status"]),
-        (["billing", "quote"], FIXTURES["billing_quote"]),
+        (["billing", "quote", "--plan", "pro"], FIXTURES["billing_quote"]),
         (
             [
                 "billing",
@@ -203,6 +216,18 @@ def test_cli_requests(transport, monkeypatch, capsys):
             FIXTURES["billing_order"],
         ),
         (["billing", "cancel", "--idempotency-key", ID], FIXTURES["billing_cancel"]),
+        (
+            [
+                "billing",
+                "start-now",
+                "--order-id",
+                ID,
+                "--agree-to-pay",
+                "--idempotency-key",
+                ID,
+            ],
+            FIXTURES["billing_start-now"],
+        ),
         (["billing", "portal"], FIXTURES["billing_portal"]),
         (
             [
@@ -330,6 +355,7 @@ def test_python_public_types_match_response_schema():
         ("BillingQuote", "AgentQuote"),
         ("BillingOrder", "OrderAccepted"),
         ("BillingCancellation", "Cancellation"),
+        ("BillingStartedNow", "PlanStartedNow"),
         ("BillingPortal", "PortalLink"),
         ("Evaluation", "EvaluationResult"),
         ("EvaluationPage", "EvaluationPage"),

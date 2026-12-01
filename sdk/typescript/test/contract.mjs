@@ -23,9 +23,10 @@ export async function exercise(module, fixtures) {
   assert.deepEqual(await client.getEvaluation(fixtures.evaluation.id), fixtures.evaluation);
   assert.equal(await client.deleteEvaluation(fixtures.evaluation.id), undefined);
   assert.deepEqual(await client.getBillingStatus(), fixtures.billing_status);
-  assert.deepEqual(await client.createBillingQuote(), fixtures.billing_quote);
+  assert.deepEqual(await client.createBillingQuote({plan: "pro"}), fixtures.billing_quote);
   assert.deepEqual(await client.confirmBillingOrder(fixtures.evaluation.id, {termsVersion: "2026-11-25", paidOrderConfirmed: true, idempotencyKey: fixtures.evaluation.id, startNow: true}), fixtures.billing_order);
   assert.deepEqual(await client.cancelBillingPlan({idempotencyKey: fixtures.evaluation.id}), fixtures.billing_cancel);
+  assert.deepEqual(await client.startPaidPlanNow(fixtures.evaluation.id, {paidOrderConfirmed: true, idempotencyKey: fixtures.evaluation.id}), fixtures["billing_start-now"]);
   assert.deepEqual(await client.createBillingPortal(), fixtures.billing_portal);
   return calls;
 }

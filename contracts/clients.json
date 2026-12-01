@@ -11,6 +11,7 @@
     "POST /v1/billing/quote": "Readlint.create_billing_quote",
     "POST /v1/billing/order": "Readlint.confirm_billing_order",
     "POST /v1/billing/cancel": "Readlint.cancel_billing_plan",
+    "POST /v1/billing/start-now": "Readlint.start_paid_plan_now",
     "POST /v1/billing/portal": "Readlint.create_billing_portal"
   },
   "cli": {
@@ -25,6 +26,7 @@
     "POST /v1/billing/quote": "readlint billing quote",
     "POST /v1/billing/order": "readlint billing order",
     "POST /v1/billing/cancel": "readlint billing cancel",
+    "POST /v1/billing/start-now": "readlint billing start-now",
     "POST /v1/billing/portal": "readlint billing portal"
   },
   "typescript": {
@@ -39,6 +41,7 @@
     "POST /v1/billing/quote": "Readlint.createBillingQuote",
     "POST /v1/billing/order": "Readlint.confirmBillingOrder",
     "POST /v1/billing/cancel": "Readlint.cancelBillingPlan",
+    "POST /v1/billing/start-now": "Readlint.startPaidPlanNow",
     "POST /v1/billing/portal": "Readlint.createBillingPortal"
   },
   "node_cli": {
@@ -53,6 +56,7 @@
     "POST /v1/billing/quote": "readlint billing quote",
     "POST /v1/billing/order": "readlint billing order",
     "POST /v1/billing/cancel": "readlint billing cancel",
+    "POST /v1/billing/start-now": "readlint billing start-now",
     "POST /v1/billing/portal": "readlint billing portal"
   },
   "python_mcp": {
@@ -67,6 +71,7 @@
     "POST /v1/billing/quote": "Excluded: curated evaluation tools; use the CLI for account billing.",
     "POST /v1/billing/order": "Excluded: curated evaluation tools; use the CLI for account billing.",
     "POST /v1/billing/cancel": "Excluded: curated evaluation tools; use the CLI for account billing.",
+    "POST /v1/billing/start-now": "Excluded: curated evaluation tools; use the CLI for account billing.",
     "POST /v1/billing/portal": "Excluded: curated evaluation tools; use the CLI for account billing."
   },
   "node_mcp": {
@@ -81,6 +86,7 @@
     "POST /v1/billing/quote": "Excluded: curated evaluation tools; use the CLI for account billing.",
     "POST /v1/billing/order": "Excluded: curated evaluation tools; use the CLI for account billing.",
     "POST /v1/billing/cancel": "Excluded: curated evaluation tools; use the CLI for account billing.",
+    "POST /v1/billing/start-now": "Excluded: curated evaluation tools; use the CLI for account billing.",
     "POST /v1/billing/portal": "Excluded: curated evaluation tools; use the CLI for account billing."
   }
 }

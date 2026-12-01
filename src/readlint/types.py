@@ -83,6 +83,21 @@ class PendingSetup(TypedDict):
     expires_at: str
 
 
+PlanCode = Literal["starter", "pro"]
+
+
+class PlanView(TypedDict):
+    code: PlanCode
+    name: str
+    monthly_cents: int
+    credits_cents: int
+
+
+class StartLines(TypedDict):
+    trial: str
+    now: str
+
+
 class BillingStatus(TypedDict):
     enabled: bool
     business: bool
@@ -95,6 +110,7 @@ class BillingStatus(TypedDict):
     period_ends_at: str | None
     period_kind: Literal["trial", "paid"] | None
     credits_remaining_cents: float
+    period_credits_cents: int | None
     usage_above_credits_cents: float
     fractional_balance_cents: float
     invoices: list[BillingInvoice]
@@ -105,6 +121,18 @@ class BillingStatus(TypedDict):
     access_active: bool
     pending_setup: PendingSetup | None
     payment_action: PaymentAction | None
+    plans: list[PlanView]
+    trial_days: int
+    reminder_days: int
+    trial_credits_cents: int
+    usage_rate_cents_per_million: int
+    start_lines: StartLines
+    plan: PlanCode | None
+    monthly_fee_cents: int | None
+    current_order_id: str | None
+    first_charge_at: str | None
+    first_charge_total_cents: int | None
+    can_start_now: bool
 
 
 class BillingQuote(TypedDict):
@@ -130,6 +158,10 @@ class BillingQuote(TypedDict):
     start_now_required: bool
     start_now_action: str | None
     plan_line: str
+    plan: PlanCode
+    plan_name: str
+    first_charge_at: str
+    starts_now: bool
 
 
 class BillingOrder(TypedDict):
@@ -137,6 +169,13 @@ class BillingOrder(TypedDict):
     order_id: str
     accepted_at: str
     accepted_state: Literal["scheduled", "payment_pending"] | None
+    current: BillingStatus
+    retryable: bool
+
+
+class BillingStartedNow(TypedDict):
+    started: Literal[True]
+    order_id: str
     current: BillingStatus
     retryable: bool
 

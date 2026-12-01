@@ -76,7 +76,7 @@ Adapted from public `writeitai/mountable` revision
 readlint.com uses an expiring account API key. It has no refresh-token,
 filesystem, gateway, S3 or capture code. Account management, browser sessions
 and browser approval stay in the hosted web app; client methods expose all
-twelve public operations listed in `contracts/clients.json`. Backend changes need coordinated
+thirteen public operations listed in `contracts/clients.json`. Backend changes need coordinated
 client updates. The response types follow the public `https://api.readlint.com/v1/openapi.json`
 contract; backend implementation and production inventory stay private.
 
@@ -128,7 +128,7 @@ schema must match before client CI and releases pass.
 
 `contracts/clients.json` is the explicit operation inventory for all shipped
 clients: Python and Node CLI, Python and TypeScript SDK, Python and Node MCP.
-Both CLIs and SDKs expose all twelve public operations. Python's device flow is exposed by
+Both CLIs and SDKs expose all thirteen public operations. Python's device flow is exposed by
 `readlint.auth.login`, which handles polling and saved login rather than
 returning raw device tokens. TypeScript exposes both low-level device calls.
 Browser account/key management, browser approval, health, deployment

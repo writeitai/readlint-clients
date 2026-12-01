@@ -19,9 +19,11 @@ from readlint.types import (
     BillingOrder,
     BillingPortal,
     BillingQuote,
+    BillingStartedNow,
     BillingStatus,
     Evaluation,
     EvaluationPage,
+    PlanCode,
 )
 
 # The API host is DNS-only: requests go straight to readlint.com servers.
@@ -46,7 +48,9 @@ _RECOVERY = {
     "paid_order_consent_required": "Explicit paid-order confirmation is required.",
     "paid_order_already_confirmed": "Read the current order in billing status.",
     "start_now_required": "Upgrade to readlint/readlint.com 0.7.0 or later if needed. Consumers must ask to start the paid plan now: pass --start-now / start_now=True after reading the quote's disclosure.",
-    "save_card_first": "Save a payment method using the returned payment link.",
+    "save_card_first": "A human must open the returned link to choose the plan, start the free trial or skip it, and save a card.",
+    "nothing_to_start": "There is no running trial with a scheduled order to start. Read billing status.",
+    "withdrawal_under_review": "A withdrawal is under review. Read billing status or contact support@readlint.com.",
     "billing_address_required": "Complete the billing address using the returned payment link.",
     "validation_error": "Check the input and command help before retrying.",
     "invalid_page_size": "Choose a smaller --limit.",
@@ -182,11 +186,25 @@ def _problem(response: httpx.Response, base_url: str) -> ReadlintError:
     ):
         value = detail.get("action_url")
         if isinstance(value, str):
+            # Stripe links, or the readlint.com plan page where a human chooses
+            # the plan and any trial and saves a card.
+            website = urlsplit(WEBSITE.get(base_url, base_url))
             try:
                 url = urlsplit(value)
                 if (
-                    url.scheme == "https"
-                    and url.netloc in {"billing.stripe.com", "checkout.stripe.com"}
+                    (
+                        (
+                            url.scheme == "https"
+                            and url.netloc
+                            in {"billing.stripe.com", "checkout.stripe.com"}
+                        )
+                        or (
+                            code == "save_card_first"
+                            and (url.scheme, url.netloc)
+                            == (website.scheme, website.netloc)
+                            and url.path == "/app/billing/plan"
+                        )
+                    )
                     and url.username is None
                     and url.password is None
                     and not url.fragment
@@ -339,9 +357,12 @@ class Readlint:
             BillingStatus, self._request("GET", "/v1/billing/status", retry=True)
         )
 
-    def create_billing_quote(self) -> BillingQuote:
-        """Return a nonbinding quote with the complete disclosure."""
-        return cast(BillingQuote, self._request("POST", "/v1/billing/quote"))
+    def create_billing_quote(self, *, plan: PlanCode = "starter") -> BillingQuote:
+        """Return a nonbinding quote for "starter" or "pro" with the complete disclosure."""
+        return cast(
+            BillingQuote,
+            self._request("POST", "/v1/billing/quote", json={"plan": plan}),
+        )
 
     def confirm_billing_order(
         self,
@@ -381,6 +402,27 @@ class Readlint:
                 "/v1/billing/cancel",
                 headers={"Idempotency-Key": str(UUID(idempotency_key))},
                 json={},
+            ),
+        )
+
+    def start_paid_plan_now(
+        self, order_id: str, *, paid_order_confirmed: bool, idempotency_key: str
+    ) -> BillingStartedNow:
+        """End the running trial and charge the order's first fee today.
+
+        order_id is the status's current_order_id; paid_order_confirmed must be
+        explicitly True. Never automatically retried; after a lost response
+        reuse the same key and input.
+        """
+        if paid_order_confirmed is not True:
+            raise ValueError("paid_order_confirmed must be explicitly True.")
+        return cast(
+            BillingStartedNow,
+            self._request(
+                "POST",
+                "/v1/billing/start-now",
+                headers={"Idempotency-Key": str(UUID(idempotency_key))},
+                json={"order_id": str(UUID(order_id)), "paid_order_confirmed": True},
             ),
         )
 
