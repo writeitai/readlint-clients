@@ -45,6 +45,7 @@ Checking an article with no plan, or after the trial credit is used, fails with
 is the plan page for an account that never had a plan, or Billing
 (`https://readlint.com/app/billing`) once the credit is used. Give the link to
 a human. Clients 0.9.1 and later show both unchanged.
+
 When status has `can_start_now: true`, starting now ends the trial and charges
 the first fee today. It needs explicit payment confirmation (`paidOrderConfirmed: true`)
 and the owner's "Agents can confirm paid orders" setting; do it only when the
