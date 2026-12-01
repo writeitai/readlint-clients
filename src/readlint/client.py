@@ -41,8 +41,8 @@ _CREDIT_MESSAGES = {
     ),
     (
         "This account has used its evaluation credit. Open the link to Billing to "
-        "start the paid plan now or choose a plan. In the CLI, `billing start-now` "
-        "starts the paid plan now and `billing status` shows the current plan."
+        "start the paid plan now or choose a plan. In the CLI, `billing status` "
+        "shows the current plan."
     ),
 }
 
@@ -198,9 +198,10 @@ def _problem(response: httpx.Response, base_url: str) -> ReadlintError:
     if (
         code == "evaluation_credit_exhausted"
         and isinstance(detail, dict)
-        and detail.get("message") in _CREDIT_MESSAGES
+        and isinstance(message := detail.get("message"), str)
+        and message in _CREDIT_MESSAGES
     ):
-        recovery = detail["message"]
+        recovery = message
     action_url = None
     if code in {
         "save_card_first",

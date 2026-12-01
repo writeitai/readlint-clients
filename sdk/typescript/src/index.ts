@@ -15,7 +15,7 @@ export type PlanCode = NonNullable<QuoteInstruction["plan"]>;
 // account with no plan yet, then one that used its credit.
 const CREDIT_MESSAGES = [
   "This account has no plan yet. Open the link to start the 7-day free trial or choose a plan; a person saves a card there. In the CLI, `billing quote --plan starter` returns the same link.",
-  "This account has used its evaluation credit. Open the link to Billing to start the paid plan now or choose a plan. In the CLI, `billing start-now` starts the paid plan now and `billing status` shows the current plan.",
+  "This account has used its evaluation credit. Open the link to Billing to start the paid plan now or choose a plan. In the CLI, `billing status` shows the current plan.",
 ];
 
 const RECOVERY: Record<string, string> = {

@@ -95,8 +95,8 @@ NO_PLAN = (
 )
 CREDIT_USED = (
     "This account has used its evaluation credit. Open the link to Billing to "
-    "start the paid plan now or choose a plan. In the CLI, `billing start-now` "
-    "starts the paid plan now and `billing status` shows the current plan."
+    "start the paid plan now or choose a plan. In the CLI, `billing status` "
+    "shows the current plan."
 )
 
 

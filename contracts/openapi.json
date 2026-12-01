@@ -2541,11 +2541,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreditExhaustedResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CreditExhaustedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ],
+                  "title": "Response 402 Create Evaluation V1 Evaluations Post"
                 }
               }
             },
-            "description": "Evaluation credit exhausted"
+            "description": "Evaluation credit exhausted or payment required"
           },
           "403": {
             "content": {

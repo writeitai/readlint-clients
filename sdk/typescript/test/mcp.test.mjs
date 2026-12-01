@@ -22,7 +22,7 @@ for (const [status, code] of [[401, "authentication_required"], [422, "validatio
 }
 
 const NO_PLAN = "This account has no plan yet. Open the link to start the 7-day free trial or choose a plan; a person saves a card there. In the CLI, `billing quote --plan starter` returns the same link.";
-const CREDIT_USED = "This account has used its evaluation credit. Open the link to Billing to start the paid plan now or choose a plan. In the CLI, `billing start-now` starts the paid plan now and `billing status` shows the current plan.";
+const CREDIT_USED = "This account has used its evaluation credit. Open the link to Billing to start the paid plan now or choose a plan. In the CLI, `billing status` shows the current plan.";
 for (const [message, url, shown, link] of [
   [NO_PLAN, "https://readlint.com/app/billing/plan", NO_PLAN, true],
   [CREDIT_USED, "https://readlint.com/app/billing", CREDIT_USED, true],

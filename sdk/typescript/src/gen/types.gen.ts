@@ -1408,9 +1408,11 @@ export type CreateEvaluationV1EvaluationsPostErrors = {
      */
     401: ErrorResponse;
     /**
-     * Evaluation credit exhausted
+     * Response 402 Create Evaluation V1 Evaluations Post
+     *
+     * Evaluation credit exhausted or payment required
      */
-    402: CreditExhaustedResponse;
+    402: CreditExhaustedResponse | ErrorResponse;
     /**
      * Evaluation access denied
      */
