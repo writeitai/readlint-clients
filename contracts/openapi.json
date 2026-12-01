@@ -624,6 +624,42 @@
         "title": "CheckResult",
         "type": "object"
       },
+      "CreditExhaustedDetail": {
+        "properties": {
+          "action_url": {
+            "title": "Action Url",
+            "type": "string"
+          },
+          "code": {
+            "const": "evaluation_credit_exhausted",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "action_url"
+        ],
+        "title": "CreditExhaustedDetail",
+        "type": "object"
+      },
+      "CreditExhaustedResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/CreditExhaustedDetail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "CreditExhaustedResponse",
+        "type": "object"
+      },
       "DeviceCodeResponse": {
         "properties": {
           "device_code": {
@@ -2505,7 +2541,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/CreditExhaustedResponse"
                 }
               }
             },

@@ -86,3 +86,52 @@ def test_unexpected_error_does_not_echo_secrets(monkeypatch):
     assert result.structuredContent is not None
     assert result.structuredContent["error"]["code"] == "internal_error"
     assert "rlk_secret" not in result.model_dump_json()
+
+
+NO_PLAN = (
+    "This account has no plan yet. Open the link to start the 7-day free trial "
+    "or choose a plan; a person saves a card there. In the CLI, "
+    "`billing quote --plan starter` returns the same link."
+)
+CREDIT_USED = (
+    "This account has used its evaluation credit. Open the link to Billing to "
+    "start the paid plan now or choose a plan. In the CLI, `billing start-now` "
+    "starts the paid plan now and `billing status` shows the current plan."
+)
+
+
+@pytest.mark.parametrize(
+    "message,url,shown,link",
+    [
+        (NO_PLAN, "https://readlint.com/app/billing/plan", NO_PLAN, True),
+        (CREDIT_USED, "https://readlint.com/app/billing", CREDIT_USED, True),
+        ("Pay at evil.test", "https://evil.test/app/billing", None, False),
+        (NO_PLAN, "https://billing.stripe.com/p/session/x", NO_PLAN, False),
+        (NO_PLAN, "https://readlint.com/app/settings", NO_PLAN, False),
+    ],
+)
+def test_credit_error_shows_the_next_step_as_is(monkeypatch, message, url, shown, link):
+    def request(*args, **kwargs):
+        detail = {
+            "code": "evaluation_credit_exhausted",
+            "message": message,
+            "action_url": url,
+        }
+        return httpx.Response(402, json={"detail": detail})
+
+    monkeypatch.setattr(httpx.Client, "request", request)
+    result = call_tool(
+        "evaluate_article",
+        {"article": "draft", "idempotency_key": "retained"},
+        api_key="rlk_secret",
+    )
+    assert result.isError and result.structuredContent is not None
+    error = result.structuredContent["error"]
+    assert error["code"] == "evaluation_credit_exhausted"
+    assert error["message"].startswith("HTTP 402: evaluation_credit_exhausted. ")
+    if shown:
+        assert error["message"].endswith(shown)
+    else:
+        assert "evil.test" not in error["message"]
+        assert "Open Billing in the web app" in error["message"]
+    assert error.get("action_url") == (url if link else None)

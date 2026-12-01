@@ -20,3 +20,22 @@ for (const [status, code] of [[401, "authentication_required"], [422, "validatio
     assert.deepEqual(result.structuredContent, JSON.parse(result.content[0].text)); assert.ok(!JSON.stringify(result).includes("secret-token"));
   });
 }
+
+const NO_PLAN = "This account has no plan yet. Open the link to start the 7-day free trial or choose a plan; a person saves a card there. In the CLI, `billing quote --plan starter` returns the same link.";
+const CREDIT_USED = "This account has used its evaluation credit. Open the link to Billing to start the paid plan now or choose a plan. In the CLI, `billing start-now` starts the paid plan now and `billing status` shows the current plan.";
+for (const [message, url, shown, link] of [
+  [NO_PLAN, "https://readlint.com/app/billing/plan", NO_PLAN, true],
+  [CREDIT_USED, "https://readlint.com/app/billing", CREDIT_USED, true],
+  ["Pay at evil.test", "https://evil.test/app/billing", null, false],
+  [NO_PLAN, "https://billing.stripe.com/p/session/x", NO_PLAN, false],
+  [NO_PLAN, "https://readlint.com/app/settings", NO_PLAN, false],
+]) test(`MCP credit error shows the next step as is: ${url}`, async () => {
+  const result = await callTool("evaluate_article", {article: "text", idempotency_key: "retained"}, {apiKey: "secret-token", maxRetries: 0,
+    fetch: async () => new Response(JSON.stringify({detail: {code: "evaluation_credit_exhausted", message, action_url: url}}), {status: 402})});
+  const error = result.structuredContent.error;
+  assert.equal(result.isError, true); assert.equal(error.code, "evaluation_credit_exhausted");
+  assert.ok(error.message.startsWith("HTTP 402: evaluation_credit_exhausted. "));
+  if (shown) assert.ok(error.message.endsWith(shown));
+  else { assert.ok(!error.message.includes("evil.test")); assert.ok(error.message.includes("Open Billing in the web app")); }
+  assert.equal(error.action_url, link ? url : undefined);
+});

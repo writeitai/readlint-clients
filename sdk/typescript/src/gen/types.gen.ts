@@ -356,6 +356,31 @@ export type CheckResult = {
 };
 
 /**
+ * CreditExhaustedDetail
+ */
+export type CreditExhaustedDetail = {
+    /**
+     * Action Url
+     */
+    action_url: string;
+    /**
+     * Code
+     */
+    code: 'evaluation_credit_exhausted';
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * CreditExhaustedResponse
+ */
+export type CreditExhaustedResponse = {
+    detail: CreditExhaustedDetail;
+};
+
+/**
  * DeviceCodeResponse
  */
 export type DeviceCodeResponse = {
@@ -1385,7 +1410,7 @@ export type CreateEvaluationV1EvaluationsPostErrors = {
     /**
      * Evaluation credit exhausted
      */
-    402: ErrorResponse;
+    402: CreditExhaustedResponse;
     /**
      * Evaluation access denied
      */
