@@ -14,7 +14,7 @@ const inputs = {
   delete_evaluation: z.object({evaluation_id: z.string()}).strict(),
 };
 export function errorBody(error: ReadlintError): Record<string, unknown> {
-  return {code: error.code, message: error.message, status: error.status, evaluation_id: error.evaluationId};
+  return {code: error.code, message: error.message, status: error.status, evaluation_id: error.evaluationId, ...error.details};
 }
 export async function callTool(name: string, args: unknown, options: ReadlintOptions = {}): Promise<CallToolResult> {
   let body: Record<string, unknown>;

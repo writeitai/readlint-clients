@@ -306,6 +306,14 @@ def test_inventory_and_response_fixtures():
                     }
                 elif path.startswith("/auth/") and status == "400":
                     body = {"error": "authorization_pending"}
+                elif status == "402":
+                    body = {
+                        "detail": {
+                            "code": "evaluation_credit_exhausted",
+                            "message": "This account has no plan yet.",
+                            "action_url": "https://readlint.com/app/billing/plan",
+                        }
+                    }
                 else:
                     body = {
                         "detail": {

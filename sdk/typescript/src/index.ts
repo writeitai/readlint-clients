@@ -11,9 +11,16 @@ export type {
 /** A plan code accepted by createBillingQuote. */
 export type PlanCode = NonNullable<QuoteInstruction["plan"]>;
 
+// The API's exact next-step sentences for evaluation_credit_exhausted: an
+// account with no plan yet, then one that used its credit.
+const CREDIT_MESSAGES = [
+  "This account has no plan yet. Open the link to start the 7-day free trial or choose a plan; a person saves a card there. In the CLI, `billing quote --plan starter` returns the same link.",
+  "This account has used its evaluation credit. Open the link to Billing to start the paid plan now or choose a plan. In the CLI, `billing status` shows the current plan.",
+];
+
 const RECOVERY: Record<string, string> = {
   authentication_required: "Pass apiKey or set READLINT_API_KEY; obtain a key in the web app or with `npx readlint.com login`.",
-  evaluation_credit_exhausted: "Check your evaluation credit in the web app.",
+  evaluation_credit_exhausted: "Open Billing in the web app to start the free trial, start the paid plan now or choose a plan.",
   evaluation_not_allowed: "Ask support@readlint.com for evaluation access.",
   evaluation_disabled: "Try again later with the same idempotency key and article.",
   evaluation_context_exceeded: "Shorten the article and submit with a new key.",
@@ -116,19 +123,22 @@ function problem(status: number, body: unknown, baseUrl: string): ReadlintError 
   }
   const code = typeof raw === "string" && Object.hasOwn(RECOVERY, raw) ? raw :
     ({401: "authentication_required", 422: "validation_error", 429: "rate_limited"}[status] ?? "api_error");
+  const credit = code === "evaluation_credit_exhausted";
+  const recovery = credit && typeof detail?.message === "string" && CREDIT_MESSAGES.includes(detail.message) ? detail.message : RECOVERY[code];
   let action_url: string | undefined;
-  if (["save_card_first", "billing_address_required"].includes(code) && typeof detail?.action_url === "string") {
+  if (["save_card_first", "billing_address_required", "evaluation_credit_exhausted"].includes(code) && typeof detail?.action_url === "string") {
     try {
       const url = new URL(detail.action_url);
-      // Stripe links, or the readlint.com plan page where a human chooses the plan and any trial and saves a card.
+      // Stripe links, or the readlint.com plan page where a human chooses the plan and any trial and saves a card, or its Billing page.
       const website = Object.hasOwn(WEBSITE, baseUrl) ? WEBSITE[baseUrl] : baseUrl;
-      const stripe = url.protocol === "https:" && ["billing.stripe.com", "checkout.stripe.com"].includes(url.host);
-      const planPage = code === "save_card_first" && url.origin === website && url.pathname === "/app/billing/plan";
-      if ((stripe || planPage) && !url.username && !url.password && !url.hash && !/[\x00-\x20]/.test(detail.action_url)) action_url = detail.action_url;
+      const stripe = !credit && url.protocol === "https:" && ["billing.stripe.com", "checkout.stripe.com"].includes(url.host);
+      const pages = credit ? ["/app/billing/plan", "/app/billing"] : code === "save_card_first" ? ["/app/billing/plan"] : [];
+      const page = url.origin === website && pages.includes(url.pathname);
+      if ((stripe || page) && !url.username && !url.password && !url.hash && !/[\x00-\x20]/.test(detail.action_url)) action_url = detail.action_url;
     } catch { /* omit an unsafe recovery URL */ }
   }
   return new ReadlintError(code,
-    `HTTP ${status}: ${code}. ${RECOVERY[code] ?? "Retry later; for a submission reuse its key and identical input."}`, status, null, action_url ? {action_url} : {});
+    `HTTP ${status}: ${code}. ${recovery ?? "Retry later; for a submission reuse its key and identical input."}`, status, null, action_url ? {action_url} : {});
 }
 
 function retryDelay(response: Response | undefined, attempt: number): number | null {

@@ -40,6 +40,13 @@ shows `plan`, `current_order_id`, `first_charge_at` and
 `first_charge_total_cents`, and nothing is charged before that date. A reminder
 comes 2 days before the first charge (`reminder_days`). Cancel before then and
 nothing is charged; the trial keeps running until its end.
+
+Checking an article with no plan, or after the trial credit is used, fails with
+`evaluation_credit_exhausted`. Its message says what to do and its `action_url`
+is the plan page for an account that never had a plan, or Billing
+(`https://readlint.com/app/billing`) once the credit is used. Give the link to
+a human. Clients 0.9.1 and later show both unchanged.
+
 When status has `can_start_now: true`, starting now ends the trial and charges
 the first fee today. It needs explicit payment confirmation (`paid_order_confirmed=True`)
 and the owner's "Agents can confirm paid orders" setting; do it only when the
@@ -65,7 +72,8 @@ and current payment/access state are separate. A declined/authentication invoice
 has a private action link; use it for the human payment step, then read status.
 Key orders remain gated pending contract-email and legal verification.
 `ReadlintError` preserves validated permission `action`, `settings_url` and
-`retryable`, and known Stripe or plan-page recovery `action_url`. `as_dict()` includes them
+`retryable`, known Stripe, plan-page or Billing recovery `action_url`, and the API's
+known credit messages. `as_dict()` includes them
 when present. Other server text stays sanitized.
 
 Consumer orders require an explicit start request. If an older client shows

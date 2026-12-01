@@ -31,9 +31,24 @@ DEFAULT_BASE_URL = "https://api.readlint.com"
 # The API host serves no web pages; its web app is on the website host.
 WEBSITE = {DEFAULT_BASE_URL: "https://readlint.com"}
 
+# The API's exact next-step sentences for evaluation_credit_exhausted: an
+# account with no plan yet, then one that used its credit.
+_CREDIT_MESSAGES = {
+    (
+        "This account has no plan yet. Open the link to start the 7-day free trial "
+        "or choose a plan; a person saves a card there. In the CLI, "
+        "`billing quote --plan starter` returns the same link."
+    ),
+    (
+        "This account has used its evaluation credit. Open the link to Billing to "
+        "start the paid plan now or choose a plan. In the CLI, `billing status` "
+        "shows the current plan."
+    ),
+}
+
 _RECOVERY = {
     "authentication_required": "Run `uvx readlint login` or set a valid READLINT_API_KEY.",
-    "evaluation_credit_exhausted": "Check your evaluation credit in the web app.",
+    "evaluation_credit_exhausted": "Open Billing in the web app to start the free trial, start the paid plan now or choose a plan.",
     "evaluation_not_allowed": "Ask support@readlint.com for evaluation access.",
     "evaluation_disabled": "Try again later with the same idempotency key and article.",
     "evaluation_context_exceeded": "Shorten the article and submit with a new key.",
@@ -180,29 +195,41 @@ def _problem(response: httpx.Response, base_url: str) -> ReadlintError:
     recovery = _RECOVERY.get(
         code, "Retry later; for a submission reuse its key and identical input."
     )
-    action_url = None
-    if code in {"save_card_first", "billing_address_required"} and isinstance(
-        detail, dict
+    if (
+        code == "evaluation_credit_exhausted"
+        and isinstance(detail, dict)
+        and isinstance(message := detail.get("message"), str)
+        and message in _CREDIT_MESSAGES
     ):
+        recovery = message
+    action_url = None
+    if code in {
+        "save_card_first",
+        "billing_address_required",
+        "evaluation_credit_exhausted",
+    } and isinstance(detail, dict):
         value = detail.get("action_url")
         if isinstance(value, str):
             # Stripe links, or the readlint.com plan page where a human chooses
-            # the plan and any trial and saves a card.
+            # the plan and any trial and saves a card, or its Billing page.
             website = urlsplit(WEBSITE.get(base_url, base_url))
+            pages = {
+                "save_card_first": {"/app/billing/plan"},
+                "evaluation_credit_exhausted": {"/app/billing/plan", "/app/billing"},
+            }.get(code, set())
             try:
                 url = urlsplit(value)
                 if (
                     (
                         (
-                            url.scheme == "https"
+                            code != "evaluation_credit_exhausted"
+                            and url.scheme == "https"
                             and url.netloc
                             in {"billing.stripe.com", "checkout.stripe.com"}
                         )
                         or (
-                            code == "save_card_first"
-                            and (url.scheme, url.netloc)
-                            == (website.scheme, website.netloc)
-                            and url.path == "/app/billing/plan"
+                            (url.scheme, url.netloc) == (website.scheme, website.netloc)
+                            and url.path in pages
                         )
                     )
                     and url.username is None
