@@ -170,3 +170,91 @@ def test_login_refuses_unsupported_platform_before_network(monkeypatch):
             patch.setattr("readlint.auth.os.name", "nt")
             login(client, lambda uri, code: None)
         assert found.value.code == "unsupported_platform"
+
+
+@pytest.mark.parametrize("status", [502, 503, 504])
+@pytest.mark.parametrize(
+    "outcome",
+    ["success", "deadline", "access_denied", "invalid_grant", "expired_token", "other"],
+)
+def test_transient_device_poll_keeps_code_interval_and_deadline(
+    credentials, monkeypatch, status, outcome
+):
+    from urllib.parse import parse_qs
+
+    clock = [0.0]
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        clock[0] += seconds
+
+    monkeypatch.setattr("readlint.auth.time.sleep", sleep)
+    monkeypatch.setattr("readlint.auth.time.monotonic", lambda: clock[0])
+    requests = []
+    polls = []
+
+    def serve(request):
+        requests.append(request.url.path)
+        assert "authorization" not in request.headers
+        if request.url.path.endswith("/code"):
+            return httpx.Response(
+                200,
+                json={
+                    "device_code": "original_secret",
+                    "user_code": "BCDF-GHJK",
+                    "verification_uri_complete": "https://example.com/device",
+                    "expires_in": 600,
+                    "interval": 5,
+                },
+            )
+        assert request.url.path == "/auth/device/token"
+        assert parse_qs(request.content.decode())["device_code"] == ["original_secret"]
+        polls.append(clock[0])
+        if len(polls) == 1 or outcome == "deadline":
+            # Reverse proxies may return HTML rather than an API error object.
+            return httpx.Response(status, text="Temporarily unavailable")
+        if len(polls) == 2:
+            return httpx.Response(400, json={"error": "authorization_pending"})
+        if len(polls) == 3:
+            return httpx.Response(400, json={"error": "slow_down"})
+        if outcome != "success":
+            return httpx.Response(
+                500 if outcome == "other" else status,
+                json={"error": "api_error" if outcome == "other" else outcome},
+            )
+        return httpx.Response(
+            200,
+            json={
+                "access_token": "rlk_test",
+                "expires_in": 3600,
+                "token_type": "Bearer",
+            },
+        )
+
+    shown = []
+    with Readlint(transport=httpx.MockTransport(serve)) as client:
+        if outcome == "success":
+            login(client, lambda uri, code: shown.append((uri, code)))
+            assert load_credentials(client.base_url) == "rlk_test"
+        else:
+            with pytest.raises(ReadlintError) as found:
+                login(client, lambda uri, code: shown.append((uri, code)))
+            expected = (
+                "expired_token"
+                if outcome == "deadline"
+                else "api_error"
+                if outcome == "other"
+                else outcome
+            )
+            assert found.value.code == expected
+            assert not credentials.exists()
+    assert requests.count("/auth/device/code") == 1
+    assert len(shown) == 1
+    if outcome == "deadline":
+        assert clock[0] == 600
+        assert polls == list(range(5, 600, 5))
+        assert waits == [5] * 120
+    else:
+        assert polls == [5, 10, 15, 25]
+        assert waits == [5, 5, 5, 10]
