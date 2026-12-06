@@ -1,6 +1,6 @@
 {
   "name": "readlint.com",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "TypeScript SDK, CLI and MCP server for readlint.com",
   "license": "Apache-2.0",
   "type": "module",

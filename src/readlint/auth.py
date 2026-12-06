@@ -129,6 +129,10 @@ def login(client: Readlint, show_code: Callable[[str, str], None]) -> None:
             if exc.code == "network_error":
                 interval *= 2
                 continue
+            if exc.code not in {"access_denied", "invalid_grant", "expired_token"} and (
+                exc.status in {502, 503, 504}
+            ):
+                continue
             raise
         try:
             if (

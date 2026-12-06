@@ -73,6 +73,8 @@ export async function login(client: Readlint): Promise<void> {
       if (error.code === "authorization_pending") continue;
       if (error.code === "slow_down") { interval += 5; continue; }
       if (error.code === "network_error") { interval *= 2; continue; }
+      if (!["access_denied", "invalid_grant", "expired_token"].includes(error.code) &&
+          error.status !== null && [502, 503, 504].includes(error.status)) continue;
       throw error;
     }
   }
