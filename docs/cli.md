@@ -91,7 +91,28 @@ includes the exact label, action, configured-origin `settings_url` and
 
 Consumer orders require an explicit start request. If an older client shows
 `validation_error` for an order, read a fresh billing quote and its
-`start_now_action`. Upgrade both the CLI and SDK to 0.8.0 or later, review
+`start_now_action`. Version 0.7.0 introduced this consent option; use 0.9.0 or later for plan choice
+and the separate early-start operation. Review
 `disclosure_text`, then explicitly use `--start-now`, `start_now=True` in Python,
 or `startNow: true` in TypeScript. Billing in the web app is also available.
 Never infer consent or automatically retry an order with a changed body.
+
+
+## Access holds and recovery
+
+New checks can fail with `contract_withdrawn` (403, withdrawal awaiting
+resolution), `payment_required` (402, payment suspension), `evaluation_paused`
+(503, service pause), or `usage_reconciliation_required` (503, a previous send
+has no confirmed usage count). Retained reports remain readable with valid
+authentication. Raw HTTP errors may have only a code, without an action URL. Released clients
+through 0.9.2 translate these four codes to `api_error`, retaining the HTTP
+status. Use Billing, saved reports and support to distinguish the cause; its
+generic retry message does not authorize another purchase.
+
+For payment suspension, open Billing and use the existing invoice link or
+Manage billing to update the card or finish authentication, then read status.
+A saved card alone does not confirm payment. For withdrawal or an unresolved
+usage hold, contact support. Wait for a service pause to lift. Do not create a
+new key, duplicate evaluation or replacement paid order to clear these holds.
+Keep the original submission key and body; bounded retries of 503 cannot fix
+the cause. See [the full recovery guide](https://readlint.com/docs/limits).
