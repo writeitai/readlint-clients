@@ -109,8 +109,9 @@ through 0.9.2 translate these four codes to `api_error`, retaining the HTTP
 status. Use Billing, saved reports and support to distinguish the cause; its
 generic retry message does not authorize another purchase.
 
-For payment suspension, open Billing and use the existing invoice link or
-Manage billing to update the card or finish authentication, then read status.
+For payment suspension, open Billing and choose **Manage billing** to update
+the card or finish authentication, then read status. If client billing status
+returns `payment_action`, give its `action_url` to a person.
 A saved card alone does not confirm payment. For withdrawal or an unresolved
 usage hold, contact support. Wait for a service pause to lift. Do not create a
 new key, duplicate evaluation or replacement paid order to clear these holds.
